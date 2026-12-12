@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strix Shop Admin | Customer Support</title>
+    <link rel="icon" type="image/png" href="spfd.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #484976;
+            --primary-hover: #5d6c8d;
+            --surface: rgba(255, 255, 255, 0.28);
+            --surface-hover: rgba(255, 255, 255, 0.38);
+            --text-main: #0f172a;
+            --text-dim: #475569;
+            --border: rgba(255, 255, 255, 0.6);
+            --border-subtle: rgba(226, 232, 240, 0.5);
+            --glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), inset 0 1px 2px rgba(255, 255, 255, 0.8), inset 0 -1px 2px rgba(0, 0, 0, 0.05);
+            --radius-main: 28px;
+            --green: #16a34a;
+            --red: #dc2626;
+            --star-gold: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        body { 
+            font-family: 'Quicksand', sans-serif; 
+            color: var(--text-main); 
+            min-height: 100vh; 
+            display: none;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        body.authorized {
+            display: flex;
+        }
+
+        /* Background Layer with Random Image Support */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.65;
+            z-index: -2;
+            transition: all 1s ease-in-out;
+        }
+
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(240, 244, 248, 0.75), rgba(224, 231, 255, 0.75));
+            z-index: -1;
+        }
+
+        /* Entrance Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+
+        /* Navigation Bar */
+        nav {
+            background: rgba(0, 0, 0, 0.75);
+            height: 60px;
+            width: 100%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-main {
+            display: flex;
+            align-items: center;
+            padding: 0 4%;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo-box img {
+            height: 28px;
+            cursor: pointer;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .logo-box img:hover {
+            transform: scale(1.04);
+        }
+
+        .nav-right-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            transition: color 0.25s ease;
+        }
+
+        .nav-link-item svg {
+            stroke: #cbd5e1;
+            transition: stroke 0.25s ease;
+        }
+
+        .nav-link-item:hover {
+            color: #ffffff;
+        }
+
+        .nav-link-item:hover svg {
+            stroke: #ffffff;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-badge-text {
+            font-size: 12px;
+            font-weight: 600;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 92%;
+            max-width: 1350px;
+            margin: 30px auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Email/Support App Grid Layout */
+        .email-app {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 20px;
+            height: calc(100vh - 160px);
+            min-height: 550px;
+        }
+
+        /* Left Panel: Customer List */
+        .list-panel {
+            background: var(--surface);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-main);
+            box-shadow: var(--glass-shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .list-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e1b4b;
+        }
+
+        .user-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            padding: 8px;
+            gap: 4px;
+        }
+
+        .user-item {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .user-item:hover {
+            background: var(--surface-hover);
+        }
+
+        .user-item.active-chat {
+            background: rgba(255, 255, 255, 0.7);
+            border-left-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(72, 73, 118, 0.08);
+        }
+
+        .user-pfp { 
+            width: 36px; 
+            height: 36px; 
+            border-radius: 10px; 
+            background-color: #1a202c; 
+            background-size: cover; 
+            background-position: center; 
+            flex-shrink: 0; 
+            border: 1px solid var(--border);
+        }
+
+        .user-info {
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .user-info .name { 
+            font-weight: 700; 
+            font-size: 13px; 
+            display: flex;
+            align-items: center;
+            color: #1e1b4b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .admin-badge {
+            font-size: 9px;
+            background: var(--primary);
+            color: #ffffff;
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+            letter-spacing: 0.5px;
+            font-weight: 800;
+        }
+
+        .notif-badge {
+            background: var(--red);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+            flex-shrink: 0;
+        }
+
+        /* Right Panel: Detail / Chat Area */
+        .detail-panel {
+            background: var(--surface);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-main);
+            box-shadow: var(--glass-shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .detail-empty {
+            margin: auto;
+            text-align: center;
+            color: var(--text-dim);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.3);
+            gap: 15px;
+        }
+
+        .chat-header-info { 
+            font-weight: 700; 
+            font-size: 14px;
+            color: #1e1b4b; 
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .chat-header-email {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dim);
+        }
+
+        .action-btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 11px;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.25s ease;
+        }
+
+        .action-btn.danger {
+            background: rgba(220, 38, 38, 0.15);
+            color: var(--red);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        .action-btn.danger:hover {
+            background: var(--red);
+            color: white;
+        }
+
+        #messages-container {
+            flex: 1;
+            padding: 20px 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 0;
+        }
+
+        .date-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 12px 0;
+            position: relative;
+            width: 100%;
+        }
+
+        .date-divider::before {
+            content: '';
+            position: absolute;
+            left: 0; 
+            right: 0; 
+            top: 50%;
+            height: 1px;
+            background: var(--border-subtle);
+            z-index: 1;
+        }
+
+        .date-divider span {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-dim);
+            font-size: 10px;
+            padding: 3px 12px;
+            border-radius: 12px;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+
+        .msg-wrapper { 
+            display: flex; 
+            gap: 10px; 
+            align-items: flex-start;
+            margin-bottom: 4px; 
+            max-width: 75%; 
+        }
+
+        .msg-admin { 
+            align-self: flex-end; 
+            flex-direction: row-reverse; 
+        }
+
+        .msg-user { 
+            align-self: flex-start; 
+        }
+
+        .chat-pfp { 
+            width: 32px; 
+            height: 32px; 
+            border-radius: 50%; 
+            border: 1px solid var(--border); 
+            object-fit: cover; 
+            flex-shrink: 0; 
+        }
+
+        .bubble-wrap { 
+            display: flex; 
+            flex-direction: column; 
+        }
+
+        .msg-admin .bubble-wrap { align-items: flex-end; }
+        .msg-user .bubble-wrap { align-items: flex-start; }
+
+        .sender-name-tag { 
+            font-size: 10px; 
+            font-weight: 700; 
+            color: var(--text-dim); 
+            margin-bottom: 3px; 
+            letter-spacing: 0.3px; 
+        }
+
+        .bubble { 
+            padding: 12px 16px; 
+            border-radius: 16px; 
+            font-size: 13px; 
+            line-height: 1.5; 
+            font-weight: 600;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .msg-admin .bubble { 
+            background: var(--primary); 
+            color: #ffffff; 
+            border-top-right-radius: 4px; 
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(72, 73, 118, 0.2);
+        }
+
+        .msg-user .bubble { 
+            background: rgba(255, 255, 255, 0.65); 
+            color: var(--text-main); 
+            border-top-left-radius: 4px; 
+            backdrop-filter: blur(12px);
+        }
+
+        .bubble img {
+            max-width: 220px;
+            max-height: 220px;
+            border-radius: 10px;
+            display: block;
+            cursor: pointer;
+            margin-top: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .chat-product-box {
+            display: flex;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 8px;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-width: 220px;
+        }
+
+        .chat-product-img {
+            width: 42px;
+            height: 42px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #fff;
+            border: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+
+        .chat-product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .chat-product-tag {
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--primary);
+        }
+
+        .chat-product-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-product-meta {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-dim);
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-order-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: rgba(72, 73, 118, 0.12);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid rgba(72, 73, 118, 0.2);
+            text-decoration: none;
+        }
+
+        .chat-order-link:hover {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        /* System Reply Banner */
+        .system-msg-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 8px auto;
+            width: 100%;
+            padding: 0 10px;
+        }
+
+        .system-msg-content {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px dashed rgba(72, 73, 118, 0.3);
+            color: var(--primary);
+            font-size: 12px;
+            padding: 10px 18px;
+            border-radius: 14px;
+            text-align: center;
+            font-weight: 700;
+            max-width: 520px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            line-height: 1.5;
+        }
+
+        .rating-card {
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 12px 16px;
+            text-align: center;
+        }
+
+        .rating-stars { 
+            display: flex; 
+            justify-content: center; 
+            gap: 4px; 
+            margin-top: 4px; 
+            font-size: 1.2rem; 
+            color: var(--star-gold); 
+        }
+
+        .time { 
+            font-size: 10px; 
+            color: var(--text-dim); 
+            margin-top: 4px; 
+            font-weight: 700;
+        }
+
+        /* Quick Replies Bar */
+        .quick-replies-bar {
+            display: flex;
+            flex-direction: column;
+            padding: 10px 20px;
+            gap: 8px;
+            border-top: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .quick-row {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            align-items: center;
+            padding-bottom: 2px;
+        }
+
+        .quick-btn {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid var(--border-subtle);
+            color: var(--primary);
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .quick-btn:hover { 
+            background: var(--primary); 
+            color: #ffffff; 
+            border-color: var(--primary);
+        }
+
+        .quick-btn.rating-btn { 
+            border-color: rgba(251, 191, 36, 0.5); 
+            color: #92400e;
+            background: rgba(251, 191, 36, 0.2);
+        }
+
+        .input-area {
+            display: flex; 
+            padding: 14px 20px; 
+            gap: 12px;
+            align-items: center;
+            border-top: 1px solid var(--border-subtle); 
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        #msg-input {
+            flex: 1; 
+            padding: 10px 18px; 
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle); 
+            background: rgba(255, 255, 255, 0.7);
+            color: var(--text-main); 
+            outline: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        #msg-input::placeholder { color: var(--text-dim); }
+        #msg-input:focus { border-color: var(--primary); background: #ffffff; box-shadow: 0 0 0 3px rgba(72, 73, 118, 0.12); }
+
+        .send-btn {
+            background: var(--primary); 
+            color: #ffffff; 
+            border: none;
+            padding: 0 20px; 
+            height: 42px; 
+            border-radius: 14px; 
+            cursor: pointer; 
+            font-size: 12px;
+            font-weight: 700; 
+            box-shadow: 0 4px 15px rgba(72, 73, 118, 0.25);
+            transition: all 0.2s;
+        }
+
+        .send-btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+        /* Modals */
+        .image-modal, .order-popup-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-modal.active, .order-popup-modal.active {
+            display: flex;
+        }
+
+        .image-modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 16px;
+            object-fit: contain;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+        }
+
+        .image-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            color: #ffffff;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .order-popup-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(30px);
+            width: 100%;
+            max-width: 560px;
+            max-height: 85vh;
+            border-radius: 24px;
+            border: 1.5px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--glass-shadow);
+            overflow: hidden;
+        }
+
+        .order-popup-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .order-popup-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+            font-size: 13px;
+        }
+
+        .order-popup-footer {
+            padding: 14px 24px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .popup-close-x {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text-dim);
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .popup-action-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .popup-action-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--text-dim);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+            position: relative;
+            z-index: 10;
+        }
+
+        @media (max-width: 900px) {
+            .email-app { grid-template-columns: 1fr; height: auto; }
+            .list-panel { height: 350px; }
+            .detail-panel { min-height: 500px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-layer" id="bgLayer"></div>
+<div class="bg-overlay"></div>
+
+<nav>
+    <div class="nav-main">
+        <div class="logo-box" onclick="window.location.href='index.html'"><img src="logoh.png" alt="STRIX"></div>
+        <div class="nav-right-actions">
+            <a href="index.html" class="nav-link-item">
+                <svg width="15" height="15" fill="none" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                Home
+            </a>
+            <div class="nav-divider"></div>
+            <span class="nav-badge-text">Customer Support Strix</span>
+        </div>
+    </div>
+</nav>
+
+<div class="container animate-in delay-1">
+    <div class="email-app">
+        <!-- Left Panel: Customer List -->
+        <div class="list-panel">
+            <div class="list-header">
+                <h2>Conversations</h2>
+            </div>
+            <div class="user-list" id="user-list">
+                <!-- User items rendered dynamically -->
+            </div>
+        </div>
+
+        <!-- Right Panel: Main Support Desk -->
+        <div class="detail-panel" id="detail-panel">
+            <div class="detail-empty" id="placeholder">
+                Select a customer conversation from the list to start assisting.
+            </div>
+            
+            <div class="chat-header" id="chat-header" style="display: none;">
+                <div class="chat-header-info">
+                    <span>Assisting: <span id="chat-name">User</span></span>
+                    <span class="chat-header-email" id="chat-email"></span>
+                </div>
+                <button class="action-btn danger" id="clear-chat-trigger">Delete Records</button>
+            </div>
+
+            <div id="messages-container" style="display: none;"></div>
+
+            <div class="quick-replies-bar" id="quick-replies" style="display: none;">
+                <div class="quick-row">
+                    <button class="quick-btn" data-msg="Hello! Welcome to Strix Shop's Customer Support. How may I assist you today?">Greeting</button>
+                    <button class="quick-btn" data-msg="Could you please describe your situation in detail, please?">Describe Issue</button>
+                    <button class="quick-btn" data-msg="What questions do you have about this product?">Inquire Product?</button>
+                    <button class="quick-btn" data-msg="What questions do you have about this order? Would you like a printed receipt?">Inquire Order?</button>
+                    <button class="quick-btn" data-msg="To verify your identity, would you please provide your first and last name, along with your grade level, please?">Verify Account</button>
+                    <button class="quick-btn" data-msg="A confirmation email should've been sent to your email address after your order was placed. Could you please provide the Order ID Number in that email? It is also available in the myorders page. Thank you.">Ask Order#</button>
+                    <button class="quick-btn" data-msg="Thank you. Please wait one moment while I verify the information and/or check your order.">Checking</button>
+                    <button class="quick-btn" data-msg="Thank you for reaching out! Your issue is currently being processed. We will send you an email once your situation is resolved, or you can check back here later too.">Processing</button>
+                </div>
+                <div class="quick-row">
+                    <button class="quick-btn" data-msg="We sincerely apologize for the inconvenience this may have caused you.">Apologize</button>
+                    <button class="quick-btn" data-msg="Would you like a free 10% off voucher?">10% Off</button>
+                    <button class="quick-btn" data-msg="Unfortunately, I am unable to solve your problem. Let me ask another agent to assist you.">Escalate Agent</button>
+                    <button class="quick-btn" data-msg="Is there anything else I can help you with today?">Follow Up</button>
+                    <button class="quick-btn" data-msg="I’m really sorry your experience didn't meet your expectations. We'd love to know how we can improve, or if you prefer, you can submit a formal report so we can make things right.">Low Rating Reply</button>
+                    <button class="quick-btn" data-msg="Thank you for choosing Strix Shop. I hoped you enjoyed your experience. If you have any questions, feel free to contact us. Have a great day!">Closing</button>
+                    <button class="quick-btn rating-btn" id="send-rating-request">Send Rating Prompt</button>
+                </div>
+            </div>
+
+            <form class="input-area" id="chat-form" style="display: none;">
+                <input id="msg-input" placeholder="Type response..." autocomplete="off">
+                <button type="submit" class="send-btn">SEND</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Image Lightbox Modal -->
+<div class="image-modal" id="imageModal">
+    <span class="image-modal-close" id="modalClose">&times;</span>
+    <img id="modalImage" src="" alt="Enlarged View">
+</div>
+
+<!-- Order Details Popup Modal -->
+<div class="order-popup-modal" id="orderPopupModal">
+    <div class="order-popup-content">
+        <div class="order-popup-header">
+            <h3 style="font-size: 15px; color: #1e1b4b; font-weight: 700;">Order Details Preview</h3>
+            <button class="popup-close-x" id="orderModalClose">&times;</button>
+        </div>
+        <div class="order-popup-body" id="orderPopupBody">
+            Loading order details...
+        </div>
+        <div class="order-popup-footer">
+            <button class="popup-action-btn" id="goToTrackerBtn">Open in Order Tracker</button>
+        </div>
+    </div>
+</div>
+
+<footer>
+    &copy; 2026 STRIX SHOP. ALL RIGHTS RESERVED.
+</footer>
+
+<script>
+    const n = Math.floor(Math.random() * 12) + 1;
+    const bgLayer = document.getElementById("bgLayer");
+    const img = new Image();
+    img.src = `bg${n}.png`;
+    img.onload = () => bgLayer.style.backgroundImage = `url('${img.src}')`;
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDKed-yuAcwqKqcL6fn2WnBhRPcq-PbDtU",
+        authDomain: "strix-shop.firebaseapp.com",
+        projectId: "strix-shop",
+        storageBucket: "strix-shop.firebasestorage.app",
+        messagingSenderId: "300414445622",
+        appId: "1:300414445622:web:97465fa5309c27b9605097",
+        measurementId: "G-L1QFZG26YE"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let activeClient = null;
+    let adminProfile = { name: "Support Agent", pfp: "default.png" };
+    let noAgentTimer = null;
+
+    const clearBtn = document.getElementById('clear-chat-trigger');
+    const imageModal = document.getElementById('imageModal');
+    const modalImage = document.getElementById('modalImage');
+    const modalClose = document.getElementById('modalClose');
+
+    const orderPopupModal = document.getElementById('orderPopupModal');
+    const orderModalClose = document.getElementById('orderModalClose');
+    const orderPopupBody = document.getElementById('orderPopupBody');
+    const goToTrackerBtn = document.getElementById('goToTrackerBtn');
+    let selectedPopupOrderId = null;
+
+    function openLightbox(imgSrc) {
+        modalImage.src = imgSrc;
+        imageModal.classList.add('active');
+    }
+    modalClose.onclick = () => imageModal.classList.remove('active');
+    imageModal.onclick = (e) => { if (e.target === imageModal) imageModal.classList.remove('active'); };
+    window.openLightbox = openLightbox;
+
+    async function openOrderPopup(orderId) {
+        selectedPopupOrderId = orderId;
+        orderPopupModal.classList.add('active');
+        orderPopupBody.innerHTML = `<div style="text-align:center; padding:15px; font-weight:700; color:var(--text-dim);">Fetching order data for #${orderId}...</div>`;
+
+        try {
+            const orderDoc = await db.collection("orders").doc(orderId).get();
+            if (!orderDoc.exists) {
+                orderPopupBody.innerHTML = `<div style="text-align:center; padding:15px; color:var(--red); font-weight:700;">Order ID not found in database.</div>`;
+                return;
+            }
+
+            const data = orderDoc.data();
+            let calculatedSubtotal = 0;
+            let itemsHtml = '';
+            
+            if (Array.isArray(data.items)) {
+                itemsHtml = data.items.map(i => {
+                    const itemTotal = parseFloat(i.price || 0) * (i.qty || 1);
+                    calculatedSubtotal += itemTotal;
+                    return `
+                        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(226, 232, 240, 0.7); font-size:12px;">
+                            <div><b>${i.name}</b> (Qty: ${i.qty || 1})</div>
+                            <div>$${itemTotal.toFixed(2)}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            let totalDiscountAmount = 0;
+            let discountHtml = '';
+            if (Array.isArray(data.discounts) && data.discounts.length > 0) {
+                const discountItems = data.discounts.map(d => {
+                    const amt = parseFloat(d.amount || 0);
+                    totalDiscountAmount += amt;
+                    return `
+                        <div style="display:flex; justify-content:space-between; font-size:12px; color:#15803d; margin-top:2px;">
+                            <span>Code: <b>${d.name || 'Discount'}</b></span>
+                            <span><b>-$${amt.toFixed(2)}</b></span>
+                        </div>
+                    `;
+                }).join('');
+
+                discountHtml = `
+                    <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:10px; border-radius:12px; margin-bottom:12px;">
+                        <div style="font-weight:700; color:#166534; text-transform:uppercase; font-size:10px; letter-spacing:0.5px; margin-bottom:2px;">Discounts Applied</div>
+                        ${discountItems}
+                    </div>
+                `;
+            } else {
+                discountHtml = `
+                    <div style="background:rgba(255, 255, 255, 0.5); border:1px solid var(--border-subtle); padding:10px; border-radius:12px; margin-bottom:12px; font-size:12px; color:var(--text-dim);">
+                        <b>Discounts:</b> None
+                    </div>
+                `;
+            }
+
+            const finalCalculatedTotal = Math.max(0, calculatedSubtotal - totalDiscountAmount);
+
+            orderPopupBody.innerHTML = `
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; font-size:12px;">
+                    <div style="background:rgba(255, 255, 255, 0.5); padding:10px; border-radius:12px; border:1px solid var(--border-subtle);"><b>Order ID:</b><br><span style="font-size:11px;">${orderId}</span></div>
+                    <div style="background:rgba(255, 255, 255, 0.5); padding:10px; border-radius:12px; border:1px solid var(--border-subtle);"><b>Status:</b><br>${data.status || 'Placed'}</div>
+                    <div style="background:rgba(255, 255, 255, 0.5); padding:10px; border-radius:12px; border:1px solid var(--border-subtle);"><b>Customer:</b><br>${data.customer || '---'}</div>
+                    <div style="background:rgba(255, 255, 255, 0.5); padding:10px; border-radius:12px; border:1px solid var(--border-subtle);"><b>Email:</b><br>${data.email || '---'}</div>
+                    <div style="background:rgba(255, 255, 255, 0.5); padding:10px; border-radius:12px; border:1px solid var(--border-subtle);"><b>Grade / Room:</b><br>${data.grade || '---'} / ${data.homeroom || '---'}</div>
+                    <div style="background:rgba(255, 255, 255, 0.5); padding:10px; border-radius:12px; border:1px solid var(--border-subtle);">
+                        <b>Subtotal:</b> $${calculatedSubtotal.toFixed(2)}<br>
+                        <b>Total:</b> <span style="color:var(--primary); font-weight:700;">$${finalCalculatedTotal.toFixed(2)}</span>
+                    </div>
+                </div>
+                ${discountHtml}
+                <div style="font-weight:700; margin-bottom:6px; color:#1e1b4b; text-transform:uppercase; font-size:10px; letter-spacing:0.5px;">Ordered Items</div>
+                <div style="background:rgba(255, 255, 255, 0.5); padding:10px; border-radius:12px; border:1px solid var(--border-subtle);">${itemsHtml || 'No items listed.'}</div>
+            `;
+        } catch (err) {
+            console.error(err);
+            orderPopupBody.innerHTML = `<div style="text-align:center; padding:15px; color:var(--red); font-weight:700;">Failed to load order info.</div>`;
+        }
+    }
+
+    orderModalClose.onclick = () => orderPopupModal.classList.remove('active');
+    orderPopupModal.onclick = (e) => { if (e.target === orderPopupModal) orderPopupModal.classList.remove('active'); };
+
+    goToTrackerBtn.onclick = async () => {
+        if (selectedPopupOrderId) {
+            try { await navigator.clipboard.writeText(selectedPopupOrderId); } catch (e) {}
+            window.location.href = "tables.html";
+        }
+    };
+    window.openOrderPopup = openOrderPopup;
+
+    function formatMessageText(text) {
+        if (!text) return "";
+        const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return escaped.replace(/(?:Order\s*#?|#)([A-Za-z0-9]{15,30})/gi, (match, id) => {
+            return `<a class="chat-order-link" onclick="openOrderPopup('${id}')" title="Click to view order details">#${id.substring(0, 8)}...</a>`;
+        });
+    }
+
+
+clearBtn.onclick = async () => {
+    if (!activeClient) {
+        alert("Please select a customer first.");
+        return;
+    }
+
+    const clientUid = activeClient;
+
+    // Verify the currently signed-in user is still an admin.
+    try {
+        const user = auth.currentUser;
+
+        if (!user) {
+            alert("Access Denied: PLEASE SIGN IN.");
+            return;
+        }
+
+        const userSnap = await db.collection("users")
+            .doc(user.uid).get();
+
+        if (!userSnap.exists || userSnap.data().acc !== "admin") {
+            alert("Access Denied: ADMIN REQUIRED.");
+            return;
+        }
+    } catch (err) {
+        console.error("Admin verification failed:", err);
+        alert("Could not verify administrator permissions.");
+        return;
+    }
+
+    // Request the Firebase-stored admin password.
+    const inputPassword = prompt(
+        "Enter Password:"
+    );
+
+    if (inputPassword === null) return;
+
+    try {
+        const passwordSnap = await db.collection("password")
+            .doc("adminPassword").get();
+
+        if (!passwordSnap.exists) {
+            alert("No Password Found.");
+            return;
+        }
+
+        const storedPassword = passwordSnap.data().pswd;
+
+        if (
+            typeof storedPassword !== "string" ||
+            inputPassword.trim() !== storedPassword.trim()
+        ) {
+            alert("Incorrect Password.");
+            return;
+        }
+    } catch (err) {
+        console.error("Password verification failed:", err);
+        alert("Could not verify your password.");
+        return;
+    }
+
+    // Confirm the destructive operation.
+    if (!confirm(
+        "Delete ALL messages in this customer's conversation? " +
+        "This action cannot be undone." + 
+        "There are no means of recovery if deleted."
+
+    )) return;
+
+    try {
+        const messagesRef = db.collection("support_chats")
+            .doc(clientUid)
+            .collection("messages");
+
+        const snapshot = await messagesRef.get();
+
+        if (snapshot.empty) {
+            alert("CHAT ALREADY EMPTY.");
+            return;
+        }
+
+        // Firestore allows a maximum of 500 writes per batch.
+        const docs = snapshot.docs;
+        const batchSize = 450;
+
+        for (let i = 0; i < docs.length; i += batchSize) {
+            const batch = db.batch();
+            const chunk = docs.slice(i, i + batchSize);
+
+            chunk.forEach(docSnap => {
+                batch.delete(docSnap.ref);
+            });
+
+            await batch.commit();
+        }
+
+        alert(
+            `Deleted.\n` +
+            `${docs.length} records removed.`
+        );
+
+    } catch (err) {
+        console.error("Deletion failed:", err);
+        alert("Deletion Failed.");
+    }
+};
+
+    auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+            window.location.href = "signin.html";
+            return;
+        }
+        const snap = await db.collection("users").doc(user.uid).get();
+        const data = snap.exists ? snap.data() : null;
+
+        if (!data || data.acc !== "admin") {
+            alert("Access Denied");
+            window.location.href = "index.html";
+            return;
+        }
+        document.body.classList.add("authorized");
+
+        adminProfile.name = `${data.firstName || "Agent"} ${data.lastName || ""}`.trim();
+        adminProfile.pfp = data.pfp || "default.png";
+
+        window.currentUser = { uid: user.uid, ...data };
+        loadUsers();
+    });
+
+    let activeUserElement = null;
+    let chatListeners = {};
+
+    function loadUsers() {
+        const list = document.getElementById("user-list");
+
+        db.collection("users").onSnapshot((userSnap) => {
+            let usersData = [];
+
+            userSnap.forEach(d => {
+                const u = d.data();
+                const isAdmin = u.acc === "admin";
+                const name = `${u.firstName || ""} ${u.lastName || ""}`.trim() || (isAdmin ? "Admin User" : "Unnamed Client");
+                const email = u.email || "No email on record";
+                usersData.push({ 
+                    id: d.id, 
+                    name, 
+                    email, 
+                    pfp: u.pfp || "default.png", 
+                    isAdmin, 
+                    unreadCount: 0, 
+                    lastTimestamp: 0 
+                });
+            });
+
+            const updateGlobalTotalUnread = () => {
+                let totalUnread = usersData.reduce((acc, curr) => acc + curr.unreadCount, 0);
+                window.totalUnreadNotifications = totalUnread;
+                localStorage.setItem('totalUnreadNotifications', totalUnread);
+            };
+
+            const renderList = () => {
+                usersData.sort((a, b) => {
+                    if (a.unreadCount > 0 && b.unreadCount === 0) return -1;
+                    if (b.unreadCount > 0 && a.unreadCount === 0) return 1;
+                    return b.lastTimestamp - a.lastTimestamp;
+                });
+
+                list.innerHTML = "";
+
+                usersData.forEach(u => {
+                    const div = document.createElement("div");
+                    div.className = "user-item";
+                    if (activeClient === u.id) {
+                        div.classList.add("active-chat");
+                        activeUserElement = div;
+                    }
+
+                    const adminBadge = u.isAdmin ? `<span class="admin-badge">Admin</span>` : "";
+                    const badgeHTML = u.unreadCount > 0 ? `<div class="notif-badge">${u.unreadCount}</div>` : "";
+
+                    div.innerHTML = `
+                        <div class="user-pfp" style="background-image:url('${u.pfp}')"></div>
+                        <div class="user-info">
+                            <div class="name">${u.name} ${adminBadge}</div>
+                        </div>
+                        ${badgeHTML}
+                    `;
+
+                    div.onclick = () => {
+                        if (activeUserElement) activeUserElement.classList.remove("active-chat");
+                        div.classList.add("active-chat");
+                        activeUserElement = div;
+
+                        openChat(u.id, u.name, u.email);
+                    };
+
+                    list.appendChild(div);
+                });
+
+                updateGlobalTotalUnread();
+            };
+
+            usersData.forEach(u => {
+                if (!chatListeners[u.id]) {
+                    const q = db.collection("support_chats").doc(u.id).collection("messages").orderBy("seq", "asc");
+                    chatListeners[u.id] = q.onSnapshot((msgSnap) => {
+                        let messages = [];
+                        msgSnap.forEach(mDoc => messages.push(mDoc.data()));
+
+                        let count = 0;
+                        for (let i = messages.length - 1; i >= 0; i--) {
+                            const m = messages[i];
+                            if (m.acc === "admin") {
+                                break; 
+                            } else {
+                                count++;
+                            }
+                        }
+
+                        let latestTime = 0;
+                        if (messages.length > 0) {
+                            const lastMsg = messages[messages.length - 1];
+                            if (lastMsg.timestamp && lastMsg.timestamp.seconds) {
+                                latestTime = lastMsg.timestamp.seconds;
+                            }
+                        }
+
+                        u.unreadCount = count;
+                        u.lastTimestamp = latestTime;
+
+                        renderList();
+                    });
+                }
+            });
+
+            renderList();
+        });
+    }
+
+    async function sendAdminSupportMessage(uid, messageData, senderType, dataType) {
+        const messagesRef = db.collection("support_chats").doc(uid).collection("messages");
+        const snap = await messagesRef.get();
+        const count = snap.size + 1;
+
+        const cNum = count % 10000;
+        const c = String(cNum).padStart(4, '0');
+        const d = Math.floor(count / 10000);
+
+        const customId = `${senderType}${dataType}${c}${d}`;
+
+        await messagesRef.doc(customId).set({
+            ...messageData,
+            seq: count,
+            messageId: customId,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        return { id: customId };
+    }
+
+    function openChat(uid, name, email) {
+        activeClient = uid;
+
+        document.getElementById("chat-header").style.display = "flex";
+        document.getElementById("chat-name").innerText = name;
+        document.getElementById("chat-email").innerText = `(${email})`;
+        document.getElementById("placeholder").style.display = "none";
+        document.getElementById("messages-container").style.display = "flex";
+        document.getElementById("quick-replies").style.display = "flex";
+        document.getElementById("chat-form").style.display = "flex";
+
+        if (noAgentTimer) clearTimeout(noAgentTimer);
+
+        const q = db.collection("support_chats").doc(uid).collection("messages").orderBy("seq", "asc");
+
+        q.onSnapshot((snap) => {
+            const container = document.getElementById("messages-container");
+            container.innerHTML = "";
+            let lastDateStr = '';
+            let messagesList = [];
+
+            snap.forEach(docSnap => {
+                const m = docSnap.data();
+                messagesList.push(m);
+                
+                const isMine = m.acc === "admin" && m.senderName === adminProfile.name;
+                const isSystemMessage = m.isSystemMessage || m.acc === "system";
+
+                if (isSystemMessage) {
+                    const sysBanner = document.createElement('div');
+                    sysBanner.className = 'system-msg-banner';
+                    sysBanner.innerHTML = `<div class="system-msg-content">${m.text}</div>`;
+                    container.appendChild(sysBanner);
+                    return;
+                }
+
+                const pfp = m.senderPfp || (isMine ? adminProfile.pfp : "default.png");
+                const senderName = m.senderName || (isMine ? adminProfile.name : name);
+
+                const msgDate = m.timestamp ? new Date(m.timestamp.seconds * 1000) : new Date();
+                const dateKey = msgDate.toDateString();
+
+                if (dateKey !== lastDateStr) {
+                    lastDateStr = dateKey;
+                    const today = new Date().toDateString();
+                    const yesterday = new Date(Date.now() - 86400000).toDateString();
+                    let displayDate = msgDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+                    if (dateKey === today) displayDate = "Today";
+                    else if (dateKey === yesterday) displayDate = "Yesterday";
+
+                    const divider = document.createElement('div');
+                    divider.className = 'date-divider';
+                    divider.innerHTML = `<span>${displayDate}</span>`;
+                    container.appendChild(divider);
+                }
+
+                const time = m.timestamp ? msgDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "---";
+                const wrapper = document.createElement("div");
+                wrapper.className = `msg-wrapper ${isMine ? "msg-admin" : "msg-user"}`;
+
+                let productBoxHTML = '';
+                if (m.productReference) {
+                    const pRef = m.productReference;
+                    productBoxHTML = `
+                        <div class="chat-product-box">
+                            <img src="${pRef.image || 'default.png'}" class="chat-product-img" alt="Product">
+                            <div class="chat-product-info">
+                                <span class="chat-product-tag">Product Inquiry</span>
+                                <span class="chat-product-name">${pRef.name}</span>
+                                <div class="chat-product-meta">
+                                    <span>Price: $${Number(pRef.price || 0).toFixed(2)}</span>
+                                    <span>SKU: ${pRef.sku}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const formattedText = formatMessageText(m.text || "");
+                let contentHTML = `<div class="bubble">${productBoxHTML}${formattedText}</div>`;
+
+                if (m.mediaUrl || m.imageUrl || m.mediaType === "image" || m.type === "image") {
+                    const imgSrc = m.mediaUrl || m.imageUrl || m.text;
+                    contentHTML = `
+                        <div class="bubble">
+                            ${productBoxHTML}
+                            ${m.text ? `<div style="margin-bottom: 4px;">${formattedText}</div>` : ""}
+                            <img src="${imgSrc}" alt="Customer Uploaded Image" onclick="openLightbox('${imgSrc}')">
+                        </div>
+                    `;
+                } 
+                else if (m.type === "rating_request") {
+                    const rating = m.rating || 0;
+                    let starsHTML = '';
+                    for (let i = 1; i <= 5; i++) starsHTML += i <= rating ? '★' : '☆';
+
+                    contentHTML = `
+                        <div class="rating-card">
+                            <div style="font-size:12px; font-weight:700;">${formattedText}</div>
+                            <div class="rating-stars">${starsHTML}</div>
+                            ${rating > 0 ? `<div style="font-size:11px; color:var(--text-dim); margin-top:2px;">Rated: ${rating}/5</div>` : `<div style="font-size:11px; color:var(--text-dim); margin-top:2px;">Awaiting Rating</div>`}
+                        </div>
+                    `;
+                }
+
+                wrapper.innerHTML = `
+                    <img src="${pfp}" class="chat-pfp" alt="${senderName}">
+                    <div class="bubble-wrap">
+                        <span class="sender-name-tag">${senderName}</span>
+                        ${contentHTML}
+                        <span class="time">${time}</span>
+                    </div>
+                `;
+
+                container.appendChild(wrapper);
+            });
+
+            container.scrollTop = container.scrollHeight;
+
+            if (noAgentTimer) clearTimeout(noAgentTimer);
+
+            if (messagesList.length > 0) {
+                const lastMsg = messagesList[messagesList.length - 1];
+                const lastWasCustomer = lastMsg.acc !== "admin" && lastMsg.acc !== "system";
+
+                if (lastWasCustomer) {
+                    noAgentTimer = setTimeout(async () => {
+                        try {
+                            const currentSnap = await db.collection("support_chats").doc(uid).collection("messages").orderBy("seq", "asc").get();
+                            
+                            let freshMessages = [];
+                            currentSnap.forEach(doc => freshMessages.push(doc.data()));
+
+                            if (freshMessages.length === 0) return;
+
+                            const absoluteLatest = freshMessages[freshMessages.length - 1];
+                            const stillLastWasCustomer = absoluteLatest.acc !== "admin" && absoluteLatest.acc !== "system";
+                            
+                            let adminHasRepliedSince = false;
+                            for (let i = freshMessages.length - 1; i >= 0; i--) {
+                                if (freshMessages[i].acc === "admin") {
+                                    adminHasRepliedSince = true;
+                                    break;
+                                }
+                                if (freshMessages[i].acc !== "admin" && freshMessages[i].acc !== "system") {
+                                    break;
+                                }
+                            }
+
+                            const nowTime = Date.now();
+                            const twoMinutesMs = 2 * 60 * 1000;
+                            let sapSentRecently = false;
+
+                            freshMessages.forEach(m => {
+                                if ((m.isSystemMessage || m.acc === "system") && m.timestamp) {
+                                    const sapTime = m.timestamp.seconds * 1000;
+                                    if (nowTime - sapTime < twoMinutesMs) {
+                                        sapSentRecently = true;
+                                    }
+                                }
+                            });
+
+                            if (stillLastWasCustomer && !adminHasRepliedSince && !sapSentRecently) {
+                                await sendAdminSupportMessage(uid, {
+                                    acc: "system",
+                                    senderName: "System Automatic Reply (SAP)",
+                                    text: "Unfortunately, our customer support agents are not available immediately. Please come back and check again in 10 minutes, or within 24 hours. Please expect a reply by 8:00 pm",
+                                    isSystemMessage: true
+                                }, "S", "X");
+                            }
+                        } catch (err) {
+                            console.error("Error posting system message:", err);
+                        }
+                    }, 10000);
+                }
+            }
+        });
+    }
+
+    document.getElementById('quick-replies').addEventListener('click', (e) => {
+        const btn = e.target.closest('.quick-btn[data-msg]');
+        if (!btn) return;
+        const msgInput = document.getElementById("msg-input");
+        msgInput.value = btn.getAttribute('data-msg');
+        msgInput.focus();
+    });
+
+    document.getElementById('send-rating-request').onclick = async () => {
+        if (!activeClient) return;
+        try {
+            await sendAdminSupportMessage(activeClient, {
+                text: "Please rate the satisfaction of your experience.",
+                type: "rating_request",
+                rating: 0,
+                acc: "admin",
+                senderName: adminProfile.name,
+                senderPfp: adminProfile.pfp
+            }, "A", "X");
+        } catch (err) { console.error(err); }
+    };
+
+    document.getElementById("chat-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("msg-input");
+        const val = input.value.trim();
+        if (!activeClient || !val) return;
+        
+        input.value = "";
+        try {
+            await sendAdminSupportMessage(activeClient, {
+                text: val,
+                acc: "admin",
+                senderName: adminProfile.name,
+                senderPfp: adminProfile.pfp
+            }, "A", "X");
+        } catch (err) { console.error(err); }
+    };
+</script>
+</body>
+</html>
