@@ -1126,7 +1126,7 @@
             card.innerHTML = `
                 <div class="img-preview">
                     ${isFeatured ? '<span class="featured-badge">Featured</span>' : ''}
-                    <img src="${i.images?.[0] || 'https://via.placeholder.com/200?text=No+Image'}">
+                    <img src="${i.images?.[0] || 'productdefault.png'}" onerror="this.onerror=null; this.src='productdefault.png';">
                 </div>
                 <div class="item-content">
                     <div class="item-cat">${escapeHtml(i.category || '')}</div>
