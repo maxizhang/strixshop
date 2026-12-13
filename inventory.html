@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="spfd.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strix Shop | Project Management</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2d2e37;
+            --primary-hover: #111233;
+            --surface: rgba(255, 255, 255, 0.28);
+            --surface-hover: rgba(255, 255, 255, 0.38);
+            --text-main: #0f172a;
+            --text-dim: #475569;
+            --border: rgba(255, 255, 255, 0.6);
+            --danger: #ef4444;
+            --success: #10b981;
+            --panel-width: 620px;
+            --glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), inset 0 1px 2px rgba(255, 255, 255, 0.8), inset 0 -1px 2px rgba(0, 0, 0, 0.05);
+            --radius-main: 32px;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        body {
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.6;
+            position: relative;
+            opacity: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body.authorized { 
+            opacity: 1; 
+        }
+
+        /* --- Loading Screen Overlay (Matched to products.html) --- */
+        #page-loader {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        #page-loader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .loader-logo {
+            height: 42px;
+            width: auto;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+            animation: logoPulse 1.8s infinite ease-in-out;
+        }
+        .loader-dots {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .loader-dots span {
+            width: 10px;
+            height: 10px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            display: inline-block;
+            animation: jumpDots 1.2s infinite ease-in-out both;
+        }
+        .loader-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loader-dots span:nth-child(2) { animation-delay: -0.16s; }
+        .loader-dots span:nth-child(3) { animation-delay: 0s; }
+        .loader-dots span:nth-child(4) { animation-delay: 0.16s; }
+        .loader-dots span:nth-child(5) { animation-delay: 0.32s; }
+
+        @keyframes jumpDots {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+            40% { transform: scale(1.1); opacity: 1; }
+        }
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+
+        /* Background Layer */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.65;
+            z-index: -2;
+            transition: all 1s ease-in-out;
+        }
+
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(240, 244, 248, 0.75), rgba(224, 231, 255, 0.75));
+            z-index: -1;
+        }
+
+        /* --- Redesigned Modern Header / Navbar UI --- */
+        header.modern-nav {
+            display: grid;
+            grid-template-columns: minmax(140px, 1fr) minmax(260px, 480px) minmax(220px, 1fr);
+            align-items: center;
+            gap: 20px;
+            min-height: 68px;
+            padding: 12px clamp(18px, 4.5vw, 64px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(24, 24, 27, 0.96);
+            backdrop-filter: blur(24px) saturate(160%);
+            -webkit-backdrop-filter: blur(24px) saturate(160%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+            box-shadow: 0 8px 28px rgba(20, 21, 48, 0.20);
+            width: 100%;
+        }
+
+        .header-row-1, .header-row-2 { display: contents; }
+
+        .logo-box {
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: start;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .logo-box img {
+            height: 28px;
+            width: auto;
+            object-fit: contain;
+            filter: brightness(0) invert(1) drop-shadow(0 2px 5px rgba(0,0,0,0.2));
+        }
+        .logo-box:hover img { transform: scale(1.04); }
+        .nav-badge {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.75);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 3px 8px;
+            border-radius: 8px;
+        }
+
+        .search-wrap {
+            grid-column: 2;
+            grid-row: 1;
+            width: 100%;
+            max-width: 480px;
+            justify-self: center;
+            position: relative;
+            display: flex;
+            align-items: center;
+            transition: transform 0.28s ease, filter 0.28s ease;
+        }
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            pointer-events: none;
+            stroke: #64748b;
+        }
+        .search-wrap input {
+            width: 100%;
+            min-height: 41px;
+            padding: 9px 18px 9px 44px;
+            border-radius: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.96);
+            color: #1f2937;
+            font-size: 13px;
+            font-weight: 600;
+            outline: none;
+            box-shadow: 0 2px 8px rgba(10, 12, 35, 0.10);
+        }
+        .search-wrap input::placeholder { color: #7c8495; }
+        .search-wrap input:focus {
+            background: #ffffff;
+            border-color: #c7c9f0;
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18);
+        }
+        .search-wrap:focus-within {
+            transform: translateY(-1px) scale(1.02);
+            filter: drop-shadow(0 5px 12px rgba(20, 20, 50, 0.14));
+        }
+
+        .header-actions {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-sort-select {
+            min-height: 39px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: rgba(255, 255, 255, 0.94);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+            width: auto;
+        }
+        .nav-sort-select:hover {
+            background: rgba(255, 255, 255, 0.17);
+            border-color: rgba(255, 255, 255, 0.32);
+        }
+        .nav-sort-select option {
+            background: #18181b;
+            color: #ffffff;
+        }
+
+        .btn-new {
+            min-height: 39px;
+            padding: 9px 16px;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+        }
+        .btn-new:hover {
+            background: #e0e7ff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+        }
+
+        .nav-icon-btn {
+            min-height: 39px;
+            padding: 9px 13px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.17);
+            color: rgba(255, 255, 255, 0.92);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .nav-icon-btn:hover {
+            background: rgba(255, 255, 255, 0.19);
+            border-color: rgba(255, 255, 255, 0.34);
+            transform: translateY(-2px);
+        }
+
+        /* Filter Bar (Desktop - Icons Removed) */
+        .filter-bar { 
+            background: rgba(255, 255, 255, 0.25); 
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border); 
+            padding: 12px 5%; 
+            display: flex; 
+            align-items: center;
+            gap: 10px; 
+            overflow-x: auto; 
+            scrollbar-width: none; 
+            position: relative;
+            z-index: 10;
+        }
+        .filter-bar::-webkit-scrollbar { display: none; }
+        
+        /* Mobile Dedicated Select Dropdown Container */
+        .mobile-dropdown-container {
+            display: none;
+            padding: 10px 5%;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            gap: 10px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .mobile-dropdown-select {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            max-width: 100%;
+        }
+
+        .pill { 
+            background: rgba(255, 255, 255, 0.55); 
+            border: 1px solid var(--border); 
+            padding: 8px 16px; 
+            border-radius: 50px; 
+            font-size: 0.68rem; 
+            font-weight: 800; 
+            cursor: pointer; 
+            color: var(--text-dim); 
+            white-space: nowrap; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.4px;
+        }
+        .pill:hover { background: rgba(255, 255, 255, 0.85); color: var(--primary); }
+        .pill.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25); }
+
+        /* Workspace Grid */
+        .workspace { 
+            max-width: 1400px; 
+            margin: 30px auto; 
+            padding: 0 5%; 
+            width: 100%; 
+            flex: 1; 
+            position: relative;
+            z-index: 10;
+        }
+        
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 20px; 
+        }
+
+        .item-card {
+            background: var(--surface);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border-radius: var(--radius-main);
+            border: 1.5px solid var(--border);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            box-shadow: var(--glass-shadow);
+            display: flex;
+            flex-direction: column;
+        }
+        .item-card:hover { 
+            background: var(--surface-hover);
+            transform: translateY(-4px); 
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12), inset 0 1px 3px rgba(255, 255, 255, 0.9);
+        }
+
+        .img-preview { width: 100%; height: 160px; background: rgba(255, 255, 255, 0.4); overflow: hidden; border-bottom: 1px solid var(--border); position: relative; }
+        .img-preview img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .featured-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #f59e0b;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            letter-spacing: 0.5px;
+        }
+
+        .item-content { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+        .item-cat { 
+            font-size: 9px; 
+            letter-spacing: 1px;
+            font-weight: 700; 
+            color: var(--primary); 
+            margin-bottom: 6px; 
+            background: rgba(79, 70, 229, 0.1);
+            padding: 3px 8px;
+            border-radius: 20px;
+            border: 1px solid rgba(79, 70, 229, 0.15);
+            align-self: flex-start;
+        }
+        .item-name { font-weight: 700; font-size: 0.95rem; margin: 0 0 4px 0; color: #1e1b4b; }
+        .item-sku-sub { font-size: 0.68rem; font-weight: 700; color: var(--text-dim); margin-bottom: 8px; letter-spacing: 0.4px; }
+        
+        .card-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .item-price { font-weight: 700; color: #1e1b4b; font-size: 1rem; }
+        .item-rating-info { font-size: 0.7rem; font-weight: 700; color: #f59e0b; }
+
+        .stock-bar { 
+            display: flex; align-items: center; justify-content: space-between; 
+            padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.4); 
+            margin-top: auto;
+        }
+        .stk-btn { 
+            width: 26px; height: 26px; border: 1px solid var(--border); border-radius: 6px; 
+            background: rgba(255, 255, 255, 0.6); cursor: pointer; font-weight: 700; color: var(--text-main);
+            display: flex; align-items: center; justify-content: center; font-size: 11px;
+        }
+        .stk-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .stk-val { font-weight: 700; color: var(--text-dim); font-size: 0.7rem; letter-spacing: 0.5px; }
+
+        /* Side Panel */
+        .overlay { 
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); 
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 2000; display: none; 
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .overlay.visible { display: block; opacity: 1; }
+        
+        .panel {
+            position: fixed; top: 0; right: -700px; width: var(--panel-width); height: 100%;
+            background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border-left: 1.5px solid var(--border); z-index: 2001;
+            display: flex; flex-direction: column; transition: right 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            box-shadow: -30px 0 60px rgba(0,0,0,0.15);
+        }
+        .panel.active { right: 0; }
+
+        .panel-head { padding: 24px 32px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.5); color: #1e1b4b; }
+        .panel-head h2 { font-size: 1.1rem; font-weight: 700; }
+        
+        .tab-nav { display: flex; background: rgba(241, 245, 249, 0.6); border-bottom: 1px solid var(--border); }
+        .tab-link { flex: 1; padding: 14px; text-align: center; font-size: 0.65rem; font-weight: 700; color: var(--text-dim); cursor: pointer; text-transform: uppercase; border-bottom: 3px solid transparent; }
+        .tab-link:hover { color: var(--primary); }
+        .tab-link.active { color: var(--primary); background: rgba(255, 255, 255, 0.8); border-bottom-color: var(--primary); }
+
+        .modal-content { flex: 1; overflow-y: auto; padding: 32px; color: var(--text-main); }
+        .pane { display: none; }
+        .pane.active { display: block; }
+
+        .field { margin-bottom: 20px; }
+        label { display: block; font-size: 0.65rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+        input, textarea, select { width: 100%; background: rgba(255, 255, 255, 0.6); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 16px; color: var(--text-main); font-weight: 600; font-size: 0.9rem; }
+        input:focus, textarea:focus, select:focus { border-color: var(--primary); background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); outline: none; }
+        
+        input.readonly-rating {
+            background: rgba(241, 245, 249, 0.8);
+            color: var(--text-dim);
+            cursor: not-allowed;
+        }
+
+        /* Linkified Description Preview Box */
+        .desc-preview-box {
+            margin-top: 8px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px solid var(--border);
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .desc-preview-box a, .desc-link {
+            color: #4338ca;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .desc-preview-box a:hover, .desc-link:hover {
+            color: #1e1b4b;
+        }
+
+        .checkbox-field {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            height: 75%;
+        }
+        .checkbox-field label {
+            margin-bottom: 0;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1; transition: .3s; border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+            background-color: white; transition: .3s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* Media & Drag-and-Drop Styles */
+        .media-matrix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 420px; margin: 0 auto; }
+        .slot { 
+            aspect-ratio: 1; background: rgba(255, 255, 255, 0.5); border: 2px dashed var(--border); 
+            border-radius: 16px; position: relative; cursor: pointer; overflow: hidden; 
+            display: flex; align-items: center; justify-content: center; color: var(--text-dim); 
+            font-weight: 700; user-select: none; 
+        }
+        .slot.has-img { cursor: grab; border-style: solid; }
+        .slot.has-img:active { cursor: grabbing; }
+        .slot:hover { border-color: var(--primary); background: rgba(255, 255, 255, 0.8); color: var(--primary); }
+        .slot.dragging { opacity: 0.4; transform: scale(0.95); }
+        .slot.drag-over { border-color: var(--primary); background: rgba(79, 70, 229, 0.15); transform: scale(1.03); }
+        .slot img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+        .slot-badge {
+            position: absolute; bottom: 6px; left: 6px; background: rgba(15, 23, 42, 0.75);
+            color: #fff; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 8px;
+            pointer-events: none;
+        }
+        .slot-remove { 
+            position: absolute; top: 6px; right: 6px; background: var(--danger); color: white; 
+            width: 24px; height: 24px; border-radius: 50%; font-size: 11px; display: flex; 
+            align-items: center; justify-content: center; cursor: pointer; z-index: 10; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2); 
+        }
+        
+        .upload-zone { 
+            border: 2px dashed var(--primary); padding: 22px; border-radius: 16px; 
+            text-align: center; margin-bottom: 14px; cursor: pointer; color: var(--primary); 
+            font-size: 0.8rem; font-weight: 700; background: rgba(79, 70, 229, 0.05); 
+        }
+        .upload-zone:hover, .upload-zone.drag-over { 
+            background: rgba(79, 70, 229, 0.15); 
+            transform: scale(1.01);
+        }
+
+        .storage-meter {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .storage-meter.warn { color: var(--danger); }
+
+        /* Draggable Variant Rows */
+        .attr-row {
+            display: grid;
+            grid-template-columns: 24px 1fr 2fr auto;
+            gap: 8px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.45);
+            padding: 8px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+        .attr-row.dragging { opacity: 0.4; }
+        .attr-row.drag-over { border-color: var(--primary); background: rgba(79, 70, 229, 0.1); }
+        .drag-handle {
+            cursor: grab;
+            color: var(--text-dim);
+            font-weight: 700;
+            text-align: center;
+            user-select: none;
+            font-size: 14px;
+        }
+        .drag-handle:active { cursor: grabbing; }
+
+        .bi-card { background: rgba(255, 255, 255, 0.6); padding: 20px; border-radius: 16px; text-align: center; border: 1.5px solid var(--border); margin-bottom: 20px; }
+        .bi-val { font-size: 1.8rem; font-weight: 700; color: var(--success); }
+
+        .panel-foot { padding: 20px 32px; border-top: 1px solid var(--border); background: rgba(255, 255, 255, 0.5); display: flex; gap: 12px; }
+        .btn-save { flex: 3; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 0.85rem; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3); }
+        .btn-save:hover { background: var(--primary-hover); }
+        .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-delete-sku { flex: 1; padding: 14px; background: rgba(255, 255, 255, 0.8); color: var(--danger); border: 1.5px solid var(--danger); border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+        .btn-delete-sku:hover { background: var(--danger); color: #fff; }
+        
+        #sys-log { position: fixed; bottom: 12px; left: 16px; font-size: 10px; color: var(--text-dim); pointer-events: none; opacity: 0.6; z-index: 5; }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-dim);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+            position: relative;
+            z-index: 10;
+            margin-top: auto;
+        }
+
+        @media (max-width: 1024px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-badge { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            header.modern-nav {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                min-height: 0;
+                padding: 10px 14px 12px;
+                gap: 10px;
+                background: linear-gradient(110deg, rgba(33, 34, 70, 0.98), rgba(58, 59, 103, 0.96));
+            }
+            .header-row-1 {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                gap: 10px;
+            }
+            .header-row-2 {
+                display: flex;
+                width: 100%;
+            }
+            .logo-box img { height: 24px; }
+            .header-actions { gap: 7px; }
+            .nav-sort-select { display: none; }
+            .btn-new, .nav-icon-btn {
+                min-height: 35px;
+                padding: 7px 11px;
+                border-radius: 10px;
+                font-size: 11px;
+            }
+            .search-wrap {
+                max-width: none;
+                width: 100%;
+            }
+            .search-wrap input {
+                min-height: 39px;
+                border-radius: 11px;
+            }
+            .filter-bar { display: none; }
+            .mobile-dropdown-container { display: flex; }
+            .panel { width: 100% !important; right: -100% !important; }
+            .panel.active { right: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="page-loader">
+    <img src="logoh.png" alt="Strix Logo" class="loader-logo">
+    <div class="loader-dots"><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+
+<div class="bg-layer" id="bgLayer"></div>
+<div class="bg-overlay"></div>
+
+<div class="overlay" id="overlay" onclick="closeEditor()"></div>
+<div id="sys-log">STRIX SHOP PRODUCTS MANAGEMENT</div>
+
+<header class="modern-nav">
+    <div class="header-row-1">
+        <a href="index.html" class="logo-box" target="_self">
+            <img src="logoh.png" alt="STRIX">
+            <span class="nav-badge">Inventory</span>
+        </a>
+        <div class="header-actions">
+            <select class="nav-sort-select" id="sort-filter" onchange="renderGrid()">
+                <option value="default">Sort: Default</option>
+                <option value="featured-first">Sort: Featured First</option>
+                <option value="featured-only">Filter: Featured Only</option>
+                <option value="alpha-asc">Name: A to Z</option>
+                <option value="alpha-desc">Name: Z to A</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="in-stock">Filter: In Stock</option>
+                <option value="out-of-stock">Filter: Out of Stock</option>
+                <option value="instock-first">Sort: In Stock First</option>
+                <option value="outofstock-first">Sort: Out of Stock First</option>
+            </select>
+            <button class="btn-new" onclick="openNewEditor()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                NEW PRODUCT
+            </button>
+            <a href="products.html" class="nav-icon-btn" title="View Live Store">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+        </div>
+    </div>
+    <div class="header-row-2">
+        <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="M-search" placeholder="Search products, SKUs, or descriptions..." oninput="renderGrid()">
+        </div>
+    </div>
+</header>
+
+<div class="mobile-dropdown-container">
+    <select class="mobile-dropdown-select" id="mobile-cat-select" onchange="setMobileCategory(this.value)">
+        <option value="all">All Collections</option>
+        <option value="SCHOOL SUPPLIES">SCHOOL SUPPLIES</option>
+        <option value="TOYS AND GAMES">TOYS AND GAMES</option>
+        <option value="MATERIALS">MATERIALS</option>
+        <option value="DÉCOR / SEASONAL">DÉCOR / SEASONAL</option>
+        <option value="ELECTRONICS">ELECTRONICS</option>
+        <option value="KEYCHAINS">KEYCHAINS</option>
+        <option value="ACCESSORIES">ACCESSORIES</option>
+        <option value="GIFT CARDS">GIFT CARDS</option>
+        <option value="OTHER">OTHER</option>
+    </select>
+    <select class="mobile-dropdown-select" id="mobile-sort-select" onchange="syncMobileSort(this.value)">
+        <option value="default">Sort: Default</option>
+        <option value="featured-first">Sort: Featured First</option>
+        <option value="featured-only">Filter: Featured Only</option>
+        <option value="alpha-asc">Name: A to Z</option>
+        <option value="alpha-desc">Name: Z to A</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="in-stock">Filter: In Stock</option>
+        <option value="out-of-stock">Filter: Out of Stock</option>
+        <option value="instock-first">Sort: In Stock First</option>
+        <option value="outofstock-first">Sort: Out of Stock First</option>
+    </select>
+</div>
+
+<!-- Desktop filter bar (Icons removed) -->
+<div class="filter-bar" id="pill-box">
+    <div class="pill active" onclick="setFilter('all', this)"><span class="pill-text">All Collections</span></div>
+    <div class="pill" onclick="setFilter('SCHOOL SUPPLIES', this)"><span class="pill-text">SCHOOL SUPPLIES</span></div>
+    <div class="pill" onclick="setFilter('TOYS AND GAMES', this)"><span class="pill-text">TOYS AND GAMES</span></div>
+    <div class="pill" onclick="setFilter('MATERIALS', this)"><span class="pill-text">MATERIALS</span></div>
+    <div class="pill" onclick="setFilter('DÉCOR / SEASONAL', this)"><span class="pill-text">DÉCOR / SEASONAL</span></div>
+    <div class="pill" onclick="setFilter('ELECTRONICS', this)"><span class="pill-text">ELECTRONICS</span></div>
+    <div class="pill" onclick="setFilter('KEYCHAINS', this)"><span class="pill-text">KEYCHAINS</span></div>
+    <div class="pill" onclick="setFilter('ACCESSORIES', this)"><span class="pill-text">ACCESSORIES</span></div>
+    <div class="pill" onclick="setFilter('GIFT CARDS', this)"><span class="pill-text">GIFT CARDS</span></div>
+    <div class="pill" onclick="setFilter('OTHER', this)"><span class="pill-text">OTHER</span></div>
+</div>
+
+<main class="workspace">
+    <div class="grid" id="main-grid"></div>
+</main>
+
+<aside class="panel" id="side-panel">
+    <div class="panel-head">
+        <h2 id="modal-title" style="margin:0">PRODUCT ENGINE</h2>
+        <span onclick="closeEditor()" style="cursor:pointer; font-size: 1.2rem; font-weight: 700; color: var(--text-dim);">✕</span>
+    </div>
+
+    <div class="tab-nav">
+        <div class="tab-link active" onclick="switchTab(0)">General</div>
+        <div class="tab-link" onclick="switchTab(1)">Media</div>
+        <div class="tab-link" onclick="switchTab(2)">Variants</div>
+        <div class="tab-link" onclick="switchTab(3)">Metrics</div>
+        <div class="tab-link" onclick="switchTab(4)">Business</div>
+    </div>
+
+    <div class="modal-content">
+        <input type="hidden" id="p-id">
+        
+        <div class="pane active" id="pane-0">
+            <div class="field"><label>Item Name</label><input type="text" id="f-name" placeholder="Name"></div>
+
+            <div class="field">
+                <label>SKU (Used as Firebase Document ID)</label>
+                <input type="text" id="f-sku-main" placeholder="e.g. STX-001" oninput="syncSkuInputs(this.value)">
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch;" class="field">
+                <div>
+                    <label>Category Group</label>
+                    <select id="f-cat">
+                        <option value="SCHOOL SUPPLIES">SCHOOL SUPPLIES</option>
+                        <option value="TOYS AND GAMES">TOYS AND GAMES</option>
+                        <option value="MATERIALS">MATERIALS</option>
+                        <option value="DÉCOR / SEASONAL">DÉCOR / SEASONAL</option>
+                        <option value="ELECTRONICS">ELECTRONICS</option>
+                        <option value="KEYCHAINS">KEYCHAINS</option>
+                        <option value="ACCESSORIES">ACCESSORIES</option>
+                        <option value="GIFT CARDS">GIFT CARDS</option>
+                        <option value="OTHER">OTHER</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Featured</label>
+                    <div class="checkbox-field">
+                        <label for="f-featured" style="font-size: 0.65rem;">Pin Item</label>
+                        <label class="switch">
+                            <input type="checkbox" id="f-featured">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+                <div class="field"><label>Price ($)</label><input type="number" id="f-price" step="0.01" oninput="runBI()"></div>
+                <div class="field"><label>Stock</label><input type="number" id="f-stock"></div>
+            </div>
+            <div class="field">
+                <label>Description (Auto-detects links like xxxx.domain)</label>
+                <textarea id="f-desc" rows="5" oninput="updateDescPreview()"></textarea>
+                <div id="desc-preview-wrap" style="display:none; margin-top: 10px;">
+                    <label style="margin-bottom: 4px;">Detected Links Preview</label>
+                    <div class="desc-preview-box" id="desc-preview"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pane" id="pane-1">
+            <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-bulk').click()">
+                + CLICK OR DRAG & DROP IMAGES HERE (UP TO 9)<br>
+                <span style="font-size: 0.68rem; opacity: 0.8; font-weight: 600;">Auto-compressed for Firestore • Drag slots below to reorder</span>
+            </div>
+            <div class="storage-meter" id="storage-meter">Firestore Image Payload: 0 KB / 950 KB max</div>
+            <input type="file" id="file-bulk" hidden multiple accept="image/*" onchange="handleBulkFiles(event)">
+            <div class="media-matrix" id="media-grid"></div>
+        </div>
+
+        <div class="pane" id="pane-2">
+            <div id="attr-stack"></div>
+            <button type="button" class="pill" style="width:100%; text-align:center; justify-content:center; margin-top: 10px;" onclick="addAttrRow()">+ Add Option Field</button>
+        </div>
+
+        <div class="pane" id="pane-3">
+            <div class="field">
+                <label>Average Score (from user reviews)</label>
+                <input type="text" id="f-stars" class="readonly-rating" readonly title="Automatically calculated from customer reviews">
+            </div>
+            <div class="field">
+                <label>Total Review Count</label>
+                <input type="text" id="f-revs" class="readonly-rating" readonly title="Automatically counted from customer reviews">
+            </div>
+        </div>
+
+        <div class="pane" id="pane-4">
+            <div class="field"><label>Unit Cost ($)</label><input type="number" id="f-cost" step="0.01" oninput="runBI()"></div>
+            <div class="bi-card"><label>Estimated Unit Profit</label><div class="bi-val" id="val-profit">$0.00</div></div>
+            <div class="field" style="margin-top:20px"><label>Internal SKU (Syncs with Document ID)</label><input type="text" id="f-sku" placeholder="STX-XXX" oninput="syncSkuInputs(this.value)"></div>
+        </div>
+    </div>
+
+    <div class="panel-foot">
+        <button class="btn-delete-sku" id="delete-btn-ui" onclick="deleteM()">DELETE</button>
+        <button class="btn-save" id="btn-save-M" onclick="saveM()">PUBLISH CHANGES</button>
+    </div>
+</aside>
+
+<footer>
+    &copy; 2026 STRIX SHOP. ALL RIGHTS RESERVED.
+</footer>
+
+<script>
+    const n = Math.floor(Math.random() * 12) + 1;
+    const bgLayer = document.getElementById("bgLayer");
+    const imgObj = new Image();
+    imgObj.src = `bg${n}.png`;
+    imgObj.onload = () => bgLayer.style.backgroundImage = `url('${imgObj.src}')`;
+
+    let isInitialLoad = true;
+    setTimeout(() => { if (isInitialLoad) hideLoader(); }, 2500);
+
+    function hideLoader() {
+        if (!isInitialLoad) return;
+        isInitialLoad = false;
+        const loader = document.getElementById('page-loader');
+        if (loader) {
+            loader.classList.add('fade-out');
+            setTimeout(() => loader.remove(), 400);
+        }
+    }
+
+    function setMobileCategory(cat) {
+        currentFilter = cat;
+        document.querySelectorAll('.filter-bar .pill').forEach(p => {
+            const textSpan = p.querySelector('.pill-text');
+            if (textSpan) {
+                const pText = textSpan.innerText.trim().toUpperCase();
+                const targetText = cat === 'all' ? 'ALL COLLECTIONS' : cat.toUpperCase();
+                p.classList.toggle('active', pText === targetText);
+            }
+        });
+        renderGrid();
+    }
+
+    function syncMobileSort(val) {
+        const desktopSort = document.getElementById('sort-filter');
+        if (desktopSort) desktopSort.value = val;
+        renderGrid();
+    }
+
+    function syncSkuInputs(val) {
+        document.getElementById('f-sku-main').value = val;
+        document.getElementById('f-sku').value = val;
+    }
+
+    // --- Link Recognition (supports https://..., http://..., and bare xxxx.domain) ---
+    function escapeHtml(str) {
+        return (str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function linkifyDescription(text) {
+        if (!text) return "";
+        const escaped = escapeHtml(text);
+        // Matches full URLs OR bare domains like example.com, sub.domain.org/path
+        const urlRegex = /((?:https?:\/\/|www\.)[^\s<>"']+|(?<![@\w.-])[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}(?:\/[^\s<>"']*)?)/gi;
+
+        return escaped.replace(urlRegex, (match) => {
+            // Strip trailing punctuation like periods or commas from the end of a sentence
+            const trailingPunctMatch = match.match(/[.,!?;:)]+$/);
+            const trailing = trailingPunctMatch ? trailingPunctMatch[0] : "";
+            const cleanUrl = trailing ? match.slice(0, -trailing.length) : match;
+            const href = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : `https://${cleanUrl}`;
+            return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="desc-link" onclick="event.stopPropagation()">${cleanUrl}</a>${trailing}`;
+        });
+    }
+
+    function updateDescPreview() {
+        const raw = document.getElementById('f-desc').value;
+        const wrap = document.getElementById('desc-preview-wrap');
+        const preview = document.getElementById('desc-preview');
+        const linked = linkifyDescription(raw);
+
+        if (raw.trim() && linked.includes('<a ')) {
+            wrap.style.display = 'block';
+            preview.innerHTML = linked;
+        } else {
+            wrap.style.display = 'none';
+            preview.innerHTML = '';
+        }
+    }
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script>
+    const firebaseConfig = { 
+        apiKey: "AIzaSyDKed-yuAcwqKqcL6fn2WnBhRPcq-PbDtU", 
+        authDomain: "strix-shop.firebaseapp.com", 
+        projectId: "strix-shop" 
+    };
+    firebase.initializeApp(firebaseConfig);
+    
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    let items = [];
+    let reviewsData = {}; 
+    let mediaState = [];
+    let currentFilter = "all";
+    let currentUserData = null;
+    let isAdminUser = false;
+    let draggedSlotIndex = null;
+    let draggedAttrRow = null;
+
+    auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+            window.location.href = "signin.html";
+            return;
+        }
+
+        const docSnap = await db.collection("users").doc(user.uid).get();
+
+        if (!docSnap.exists) {
+            window.location.href = "index.html";
+            return;
+        }
+
+        currentUserData = docSnap.data();
+        isAdminUser = currentUserData.acc === "admin" || currentUserData.adminStatus === true;
+        document.body.classList.add("authorized");
+        init();
+
+        if (!isAdminUser) {
+            document.getElementById("btn-save-M").style.display = "none";
+            document.getElementById("delete-btn-ui").style.display = "none";
+            document.querySelector(".btn-new").style.display = "none";
+        }
+    });
+
+    async function init() {
+        db.collection("reviews").onSnapshot(revSnap => {
+            reviewsData = {};
+            revSnap.forEach(doc => {
+                const r = doc.data();
+                const pName = (r.productName || "").trim();
+                const score = Number(r.overallRating) || 0;
+                if (!reviewsData[pName]) {
+                    reviewsData[pName] = { totalScore: 0, count: 0 };
+                }
+                reviewsData[pName].totalScore += score;
+                reviewsData[pName].count += 1;
+            });
+            renderGrid();
+        });
+
+        db.collection("products").onSnapshot(snap => {
+            items = snap.docs.map(doc => ({ uid: doc.id, ...doc.data() }));
+            renderGrid();
+            hideLoader();
+        }, err => {
+            console.error(err);
+            hideLoader();
+        });
+
+        setupDropZone();
+    }
+
+    function setFilter(cat, el) {
+        currentFilter = cat;
+        document.querySelectorAll('.filter-bar .pill').forEach(p => p.classList.remove('active'));
+        if (el) el.classList.add('active');
+        
+        const mobCatSelect = document.getElementById('mobile-cat-select');
+        if (mobCatSelect) mobCatSelect.value = cat;
+
+        renderGrid();
+    }
+
+    function getProductRatingStats(productName) {
+        const data = reviewsData[(productName || "").trim()];
+        if (!data || data.count === 0) {
+            return { stars: "0.0 ☆☆☆☆☆", revs: 0, numericStars: 0 };
+        }
+        const numericAvg = data.totalScore / data.count;
+        const avg = numericAvg.toFixed(1);
+        const filledCount = Math.round(numericAvg);
+        const emptyCount = 5 - filledCount;
+        const starString = "★".repeat(filledCount) + "☆".repeat(emptyCount);
+        
+        return { 
+            stars: `${avg} ${starString}`, 
+            revs: data.count, 
+            numericStars: parseFloat(avg) 
+        };
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('main-grid');
+        const qInput = document.getElementById('M-search');
+        const sortVal = document.getElementById('sort-filter').value;
+        const q = (qInput && qInput.value) ? qInput.value.toLowerCase() : "";
+        grid.innerHTML = "";
+
+        let list = items.filter(i => {
+            const searchableText = [
+                i.name || "",
+                i.description || "",
+                i.sku || i.uid || ""
+            ].join(" ");
+
+            const mQ = q === "" || fuzzyMatch(searchableText, q);
+            const mC = currentFilter === "all" || i.category === currentFilter;
+            
+            let mDropdownFilter = true;
+            if (sortVal === "featured-only") {
+                mDropdownFilter = i.featuredstatus === true;
+            } else if (sortVal === "in-stock") {
+                mDropdownFilter = (Number(i.stock) || 0) > 0;
+            } else if (sortVal === "out-of-stock") {
+                mDropdownFilter = (Number(i.stock) || 0) <= 0;
+            }
+
+            return mQ && mC && mDropdownFilter;
+        });
+
+        if (sortVal === "featured-first") {
+            list.sort((a, b) => (b.featuredstatus === true ? 1 : 0) - (a.featuredstatus === true ? 1 : 0));
+        } else if (sortVal === "alpha-asc") {
+            list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        } else if (sortVal === "alpha-desc") {
+            list.sort((a, b) => (b.name || "").localeCompare(a.name || ""));
+        } else if (sortVal === "price-asc") {
+            list.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+        } else if (sortVal === "price-desc") {
+            list.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+        } else if (sortVal === "instock-first") {
+            list.sort((a, b) => (Number(b.stock || 0) > 0 ? 1 : 0) - (Number(a.stock || 0) > 0 ? 1 : 0));
+        } else if (sortVal === "outofstock-first") {
+            list.sort((a, b) => (Number(a.stock || 0) > 0 ? 1 : 0) - (Number(b.stock || 0) > 0 ? 1 : 0));
+        }
+
+        list.forEach(i => {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.onclick = (e) => { if(!e.target.closest('.stk-btn') && !e.target.closest('a')) editItem(i.uid); };
+
+            const isFeatured = i.featuredstatus === true;
+            const ratingStats = getProductRatingStats(i.name);
+            const displaySku = i.sku || i.uid;
+
+            card.innerHTML = `
+                <div class="img-preview">
+                    ${isFeatured ? '<span class="featured-badge">Featured</span>' : ''}
+                    <img src="${i.images?.[0] || 'https://via.placeholder.com/200?text=No+Image'}">
+                </div>
+                <div class="item-content">
+                    <div class="item-cat">${escapeHtml(i.category || '')}</div>
+                    <h4 class="item-name">${escapeHtml(i.name || '')}</h4>
+                    <div class="item-sku-sub">SKU: ${escapeHtml(displaySku)}</div>
+                    <div class="card-row">
+                        <span class="item-price">$${Number(i.price).toFixed(2)}</span>
+                        <span class="item-rating-info" title="${ratingStats.revs} reviews">${ratingStats.stars} (${ratingStats.revs})</span>
+                    </div>
+                    <div class="stock-bar">
+                        <button class="stk-btn" onclick="quickStock(event, '${i.uid}', -1)">-</button>
+                        <span class="stk-val">STOCK: ${i.stock || 0}</span>
+                        <button class="stk-btn" onclick="quickStock(event, '${i.uid}', 1)">+</button>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function fuzzyMatch(text, query) {
+        text = (text || "").toLowerCase();
+        query = query.toLowerCase();
+        if (text.includes(query)) return true;
+        const words = text.split(/\s+/);
+        for (const word of words) {
+            if (levenshtein(word, query) <= 2) return true;
+        }
+        return false;
+    }
+
+    function levenshtein(a, b) {
+        const matrix = [];
+        for (let i = 0; i <= b.length; i++) { matrix[i] = [i]; }
+        for (let j = 0; j <= a.length; j++) { matrix[0][j] = j; }
+        for (let i = 1; i <= b.length; i++) {
+            for (let j = 1; j <= a.length; j++) {
+                if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                    matrix[i][j] = matrix[i - 1][j - 1];
+                } else {
+                    matrix[i][j] = Math.min(
+                        matrix[i - 1][j - 1] + 1,
+                        matrix[i][j - 1] + 1,
+                        matrix[i - 1][j] + 1
+                    );
+                }
+            }
+        }
+        return matrix[b.length][a.length];
+    }
+
+    async function quickStock(event, uid, change) {
+        event.stopPropagation();
+        if (!isAdminUser) {
+            alert("Access Denied: Admins only.");
+            return;
+        }
+        const item = items.find(x => x.uid === uid);
+        const newS = Math.max(0, (Number(item.stock) || 0) + change);
+        await db.collection("products").doc(uid).update({ stock: newS });
+    }
+
+    // --- Firestore-Safe Image Compression ---
+    function compressImageToBase64(file, maxDim = 800, quality = 0.75) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = reject;
+                img.src = e.target.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function processIncomingFiles(files, targetIndex = null) {
+        const imageFiles = Array.from(files).filter(f => f.type.startsWith('image/'));
+        if (imageFiles.length === 0) return;
+
+        for (let i = 0; i < imageFiles.length; i++) {
+            try {
+                const compressed = await compressImageToBase64(imageFiles[i]);
+                if (targetIndex !== null && i === 0 && targetIndex < mediaState.length) {
+                    mediaState[targetIndex] = compressed;
+                } else if (mediaState.length < 9) {
+                    mediaState.push(compressed);
+                }
+            } catch (err) {
+                console.error("Failed to process image:", err);
+            }
+        }
+        renderMedia();
+    }
+
+    function setupDropZone() {
+        const dropZone = document.getElementById('drop-zone');
+        if (!dropZone) return;
+
+        ['dragenter', 'dragover'].forEach(evtName => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('drag-over');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evtName => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.remove('drag-over');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+                processIncomingFiles(e.dataTransfer.files);
+            }
+        });
+    }
+
+    function updateStorageMeter() {
+        const meter = document.getElementById('storage-meter');
+        if (!meter) return;
+        const totalBytes = new Blob([JSON.stringify(mediaState)]).size;
+        const kb = Math.round(totalBytes / 1024);
+        meter.innerText = `Firestore Image Payload: ${kb} KB / 950 KB max`;
+        meter.classList.toggle('warn', kb > 900);
+    }
+
+    function renderMedia() {
+        mediaState = mediaState.filter(Boolean);
+        updateStorageMeter();
+
+        const box = document.getElementById('media-grid'); 
+        box.innerHTML = "";
+
+        for (let i = 0; i < 9; i++) {
+            const slot = document.createElement('div');
+            slot.className = 'slot';
+
+            if (mediaState[i]) {
+                slot.classList.add('has-img');
+                slot.draggable = true;
+                slot.innerHTML = `
+                    <img src="${mediaState[i]}">
+                    ${i === 0 ? '<span class="slot-badge">MAIN</span>' : `<span class="slot-badge">#${i + 1}</span>`}
+                    <div class="slot-remove" onclick="removeMedia(event, ${i})">✕</div>
+                `;
+
+                slot.addEventListener('dragstart', (e) => {
+                    draggedSlotIndex = i;
+                    slot.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+
+                slot.addEventListener('dragend', () => {
+                    draggedSlotIndex = null;
+                    slot.classList.remove('dragging');
+                    document.querySelectorAll('.slot').forEach(s => s.classList.remove('drag-over'));
+                });
+            } else {
+                slot.innerHTML = `+`;
+                slot.onclick = () => triggerSlotUpload();
+            }
+
+            slot.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                slot.classList.add('drag-over');
+            });
+
+            slot.addEventListener('dragleave', () => {
+                slot.classList.remove('drag-over');
+            });
+
+            slot.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                slot.classList.remove('drag-over');
+
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    processIncomingFiles(e.dataTransfer.files, i);
+                    return;
+                }
+
+                if (draggedSlotIndex !== null && draggedSlotIndex !== i && mediaState[draggedSlotIndex]) {
+                    const targetIdx = Math.min(i, mediaState.length - 1);
+                    const [movedItem] = mediaState.splice(draggedSlotIndex, 1);
+                    mediaState.splice(targetIdx, 0, movedItem);
+                    draggedSlotIndex = null;
+                    renderMedia();
+                }
+            });
+
+            box.appendChild(slot);
+        }
+    }
+
+    function triggerSlotUpload() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.multiple = true;
+        input.onchange = e => processIncomingFiles(e.target.files);
+        input.click();
+    }
+
+    function removeMedia(e, index) {
+        e.stopPropagation();
+        mediaState.splice(index, 1);
+        renderMedia();
+    }
+
+    function handleBulkFiles(e) {
+        processIncomingFiles(e.target.files);
+        e.target.value = "";
+    }
+
+    function switchTab(index) {
+        document.querySelectorAll('.tab-link').forEach((el, i) => {
+            el.classList.toggle('active', i === index);
+        });
+        document.querySelectorAll('.pane').forEach((el, i) => {
+            el.classList.toggle('active', i === index);
+        });
+    }
+
+    function openNewEditor() {
+        document.getElementById('p-id').value = "";
+        document.getElementById('modal-title').innerText = "NEW PRODUCT ENGINE";
+        document.getElementById('f-name').value = "";
+        syncSkuInputs("");
+        document.getElementById('f-cat').value = "SCHOOL SUPPLIES";
+        document.getElementById('f-featured').checked = false;
+        document.getElementById('f-price').value = "";
+        document.getElementById('f-stock').value = "";
+        document.getElementById('f-desc').value = "";
+        updateDescPreview();
+        
+        document.getElementById('f-stars').value = "0.0 ☆☆☆☆☆ (No reviews yet)";
+        document.getElementById('f-revs').value = "0";
+
+        document.getElementById('f-cost').value = "";
+        document.getElementById('val-profit').innerText = "$0.00";
+        mediaState = [];
+        renderMedia();
+        document.getElementById('attr-stack').innerHTML = "";
+        switchTab(0);
+        
+        document.getElementById('overlay').classList.add('visible');
+        document.getElementById('side-panel').classList.add('active');
+    }
+
+    function editItem(uid) {
+        const item = items.find(x => x.uid === uid);
+        if(!item) return;
+
+        document.getElementById('p-id').value = item.uid;
+        document.getElementById('modal-title').innerText = isAdminUser ? "EDIT PRODUCT ENGINE" : "VIEW PRODUCT DETAILS";
+        document.getElementById('f-name').value = item.name || "";
+        syncSkuInputs(item.sku || item.uid || "");
+        document.getElementById('f-cat').value = item.category || "SCHOOL SUPPLIES";
+        document.getElementById('f-featured').checked = item.featuredstatus === true;
+        document.getElementById('f-price').value = item.price || "";
+        document.getElementById('f-stock').value = item.stock || "";
+        document.getElementById('f-desc').value = item.description || "";
+        updateDescPreview();
+        
+        const stats = getProductRatingStats(item.name);
+        document.getElementById('f-stars').value = stats.revs > 0 ? stats.stars : "0.0 ☆☆☆☆☆ (No reviews yet)";
+        document.getElementById('f-revs').value = stats.revs;
+
+        document.getElementById('f-cost').value = item.cost || "";
+        
+        runBI();
+        mediaState = Array.isArray(item.images) ? [...item.images] : [];
+        renderMedia();
+
+        const stack = document.getElementById('attr-stack');
+        stack.innerHTML = "";
+        if(item.attributes) {
+            item.attributes.forEach(attr => addAttrRow(attr.label, attr.values.join(', ')));
+        }
+
+        document.querySelectorAll('#side-panel input:not(.readonly-rating), #side-panel textarea, #side-panel select').forEach(el => {
+            el.disabled = !isAdminUser;
+        });
+
+        switchTab(0);
+        document.getElementById('overlay').classList.add('visible');
+        document.getElementById('side-panel').classList.add('active');
+    }
+
+    function closeEditor() {
+        document.getElementById('overlay').classList.remove('visible');
+        document.getElementById('side-panel').classList.remove('active');
+    }
+
+    function runBI() {
+        const price = parseFloat(document.getElementById('f-price').value) || 0;
+        const cost = parseFloat(document.getElementById('f-cost').value) || 0;
+        const profit = price - cost;
+        document.getElementById('val-profit').innerText = `$${profit.toFixed(2)}`;
+    }
+
+    function addAttrRow(label = "", values = "") {
+        const stack = document.getElementById('attr-stack');
+        const div = document.createElement('div');
+        div.className = 'attr-row';
+        div.draggable = true;
+
+        div.innerHTML = `
+            <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
+            <input type="text" placeholder="Option label (e.g. Color)" value="${escapeHtml(label)}" class="attr-label">
+            <input type="text" placeholder="Values (Red, Blue, Green)" value="${escapeHtml(values)}" class="attr-vals">
+            <button type="button" class="stk-btn" onclick="this.parentElement.remove()" style="color:var(--danger)">✕</button>
+        `;
+
+        div.addEventListener('dragstart', (e) => {
+            draggedAttrRow = div;
+            div.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        });
+
+        div.addEventListener('dragend', () => {
+            draggedAttrRow = null;
+            div.classList.remove('dragging');
+            document.querySelectorAll('.attr-row').forEach(r => r.classList.remove('drag-over'));
+        });
+
+        div.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (draggedAttrRow && draggedAttrRow !== div) {
+                div.classList.add('drag-over');
+            }
+        });
+
+        div.addEventListener('dragleave', () => {
+            div.classList.remove('drag-over');
+        });
+
+        div.addEventListener('drop', (e) => {
+            e.preventDefault();
+            div.classList.remove('drag-over');
+            if (draggedAttrRow && draggedAttrRow !== div) {
+                const allRows = Array.from(stack.children);
+                const draggedIdx = allRows.indexOf(draggedAttrRow);
+                const targetIdx = allRows.indexOf(div);
+                if (draggedIdx < targetIdx) {
+                    div.after(draggedAttrRow);
+                } else {
+                    div.before(draggedAttrRow);
+                }
+            }
+        });
+
+        stack.appendChild(div);
+    }
+
+    async function saveM() {
+        if (!isAdminUser) {
+            alert("Access Denied: Admins only.");
+            return;
+        }
+
+        const name = document.getElementById('f-name').value.trim();
+        if (!name) {
+            alert("Please enter an Item Name.");
+            switchTab(0);
+            return;
+        }
+
+        // Sanitize SKU so it is safe to use as a Firestore document ID (no forward slashes)
+        const rawSku = (document.getElementById('f-sku-main').value || document.getElementById('f-sku').value || "").trim();
+        const sanitizedSku = rawSku.replace(/\//g, "-");
+
+        if (!sanitizedSku) {
+            alert("Please enter a SKU. The SKU is required because it is used as the Firebase document ID.");
+            switchTab(0);
+            document.getElementById('f-sku-main').focus();
+            return;
+        }
+
+        const saveBtn = document.getElementById('btn-save-M');
+        saveBtn.disabled = true;
+        saveBtn.innerText = "SAVING...";
+
+        try {
+            const oldUid = document.getElementById('p-id').value;
+            const category = document.getElementById('f-cat').value;
+            const featuredstatus = document.getElementById('f-featured').checked;
+            const price = parseFloat(document.getElementById('f-price').value) || 0;
+            const stock = parseInt(document.getElementById('f-stock').value) || 0;
+            const description = document.getElementById('f-desc').value;
+            const cost = parseFloat(document.getElementById('f-cost').value) || 0;
+
+            const stats = getProductRatingStats(name);
+
+            const attributes = [];
+            document.querySelectorAll('#attr-stack > .attr-row').forEach(row => {
+                const l = row.querySelector('.attr-label').value.trim();
+                const v = row.querySelector('.attr-vals').value.split(',').map(x => x.trim()).filter(Boolean);
+                if(l && v.length > 0) attributes.push({ label: l, values: v });
+            });
+
+            const cleanImages = mediaState.filter(Boolean);
+
+            const payload = {
+                name,
+                category,
+                featuredstatus,
+                price,
+                stock,
+                description,
+                stars: stats.numericStars,
+                revs: stats.revs,
+                cost,
+                sku: sanitizedSku,
+                images: cleanImages,
+                attributes
+            };
+
+            // Check Firestore 1MB document limit (~1,048,576 bytes)
+            const payloadSize = new Blob([JSON.stringify(payload)]).size;
+            if (payloadSize > 980000) {
+                alert("Total product data exceeds Firestore's 1MB limit. Please remove 1–2 images and try again.");
+                return;
+            }
+
+            // Always set the Firestore document ID equal to the SKU
+            if (!oldUid) {
+                // New product: prevent accidental overwrite if SKU already exists
+                const existingDoc = await db.collection("products").doc(sanitizedSku).get();
+                if (existingDoc.exists) {
+                    const overwrite = confirm(`A product with document ID / SKU "${sanitizedSku}" already exists. Overwrite it?`);
+                    if (!overwrite) return;
+                }
+                await db.collection("products").doc(sanitizedSku).set(payload);
+            } else if (oldUid === sanitizedSku) {
+                // Existing product, SKU unchanged
+                await db.collection("products").doc(sanitizedSku).set(payload, { merge: true });
+            } else {
+                // Existing product, SKU was renamed -> write to new SKU doc ID and delete old doc
+                const targetDoc = await db.collection("products").doc(sanitizedSku).get();
+                if (targetDoc.exists) {
+                    const overwrite = confirm(`Another product already uses SKU "${sanitizedSku}". Overwrite it and remove "${oldUid}"?`);
+                    if (!overwrite) return;
+                }
+                await db.collection("products").doc(sanitizedSku).set(payload);
+                await db.collection("products").doc(oldUid).delete();
+            }
+
+            closeEditor();
+        } catch (err) {
+            console.error("Save error:", err);
+            alert("Failed to save product: " + err.message);
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.innerText = "PUBLISH CHANGES";
+        }
+    }
+
+    async function deleteM() {
+        if (!isAdminUser) {
+            alert("Access Denied: Admins only.");
+            return;
+        }
+        const uid = document.getElementById('p-id').value;
+        if(uid && confirm(`Are you sure you want to delete product "${uid}"?`)) {
+            await db.collection("products").doc(uid).delete();
+            closeEditor();
+        }
+    }
+</script>
+
+</body>
+</html>
