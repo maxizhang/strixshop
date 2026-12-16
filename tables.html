@@ -59,7 +59,7 @@ button {
   outline-offset: 2px;
 }
 
-/* Background Layer with Random Image Support */
+/* Background Layer with Random & Dropped Image Support */
 .bg {
   position: fixed;
   inset: 0;
@@ -75,6 +75,36 @@ button {
   inset: 0;
   background: linear-gradient(135deg, rgba(240, 244, 248, 0.75), rgba(224, 231, 255, 0.75));
   z-index: -1;
+}
+
+/* Image Drag & Drop Overlay */
+.drop-overlay {
+  display: none;
+  position: fixed;
+  inset: 16px;
+  border: 3px dashed var(--primary);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 4000;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.drop-overlay.on {
+  display: flex;
+}
+
+.drop-overlay small {
+  font-size: 13px;
+  color: var(--text-dim);
 }
 
 /* Entrance Animations */
@@ -144,22 +174,13 @@ nav {
   color: #cbd5e1;
   font-weight: 700;
   font-size: 13px;
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-radius: 8px;
   transition: all 0.25s ease;
 }
 
-.tab svg {
-  stroke: #cbd5e1;
-  transition: stroke 0.25s ease;
-}
-
 .tab:hover, .tab.on {
   color: #ffffff;
-}
-
-.tab:hover svg, .tab.on svg {
-  stroke: #ffffff;
 }
 
 .tab.on {
@@ -593,6 +614,12 @@ main {
   align-items: flex-start;
   min-height: 480px;
   padding: 32px 20px;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.stage.drag-over {
+  border-color: var(--primary);
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .empty {
@@ -618,6 +645,44 @@ main {
 
 .has[data-m=thermal] .tw {
   display: block;
+}
+
+/* Dropped Receipt Image */
+.receipt-img-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.receipt-img-wrap img {
+  max-height: 76px;
+  max-width: 100%;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.receipt-img-rm {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  background: var(--red);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.th-custom-img {
+  display: block;
+  max-width: 100%;
+  max-height: 22mm;
+  margin: 0 auto 3mm;
+  object-fit: contain;
 }
 
 /* Display Receipt Layout */
@@ -870,15 +935,28 @@ main {
   text-align: center;
 }
 
-/* Table View */
+/* Table View & Drag-to-Reorder */
 #v-table.on {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
+.table-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.drag-hint {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
 .clr {
-  align-self: flex-start;
   background: rgba(220, 38, 38, 0.12);
   color: var(--red);
   border: 1px solid rgba(220, 38, 38, 0.3);
@@ -928,11 +1006,38 @@ td {
 }
 
 tbody tr {
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, opacity 0.2s ease;
+  cursor: grab;
+}
+
+tbody tr:active {
+  cursor: grabbing;
 }
 
 tbody tr:hover {
   background: rgba(255, 255, 255, 0.45);
+}
+
+tbody tr.dragging {
+  opacity: 0.45;
+  background: rgba(72, 73, 118, 0.12);
+}
+
+tbody tr.drop-above td {
+  border-top: 2.5px solid var(--primary);
+}
+
+tbody tr.drop-below td {
+  border-bottom: 2.5px solid var(--primary);
+}
+
+.drag-grip {
+  display: inline-block;
+  margin-right: 8px;
+  color: var(--text-dim);
+  font-weight: 700;
+  user-select: none;
+  letter-spacing: -1px;
 }
 
 .lnk {
@@ -1213,7 +1318,7 @@ footer {
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   html, body { background: #fff !important; display: block; min-height: 0; }
-  nav, footer, .side, .bar, #toasts, .ov, .badge, .bg, .bgo, .empty, .tw, .sync, #v-table { display: none !important; }
+  nav, footer, .side, .bar, #toasts, .ov, .badge, .bg, .bgo, .empty, .tw, .sync, #v-table, .receipt-img-rm, .drop-overlay { display: none !important; }
   main { width: 100%; max-width: none; margin: 0; }
   #v-search.on { display: block; }
   .ws { display: block; }
@@ -1226,12 +1331,16 @@ footer {
 <body>
 <div class="bg" id="bg"></div>
 <div class="bgo"></div>
+<div class="drop-overlay" id="dropOverlay">
+  <span id="dropTitle">Drop image to update background</span>
+  <small id="dropSub">Drop directly onto a receipt to attach it to the receipt</small>
+</div>
 
 <nav><div class="nav">
  <img src="logoh.png" alt="STRIX" onclick="location.href='index.html'">
  <div class="tabs">
-  <button class="tab on" data-t="search" onclick="tab('search')"><svg width="15" height="15" fill="none" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>Receipts</button>
-  <button class="tab" data-t="table" onclick="tab('table')"><svg width="15" height="15" fill="none" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>Orders</button>
+  <button class="tab on" data-t="search" onclick="tab('search')">Receipts</button>
+  <button class="tab" data-t="table" onclick="tab('table')">Orders</button>
   <span class="tag">Order tracker</span>
  </div>
 </div></nav>
@@ -1288,7 +1397,10 @@ footer {
  </div>
 
  <div id="v-table" class="view">
-  <button class="clr" onclick="bulkDel()">Clear table</button>
+  <div class="table-top">
+   <button class="clr" onclick="bulkDel()">Clear table</button>
+   <span class="drag-hint">Drag rows to reorder orders</span>
+  </div>
   <div class="glass tbl"><div class="ts">
    <table>
     <thead><tr><th>Order date</th><th>Status</th><th>Customer</th><th>Email</th><th>Grade</th><th>Homeroom</th><th>Total</th><th>Actions</th></tr></thead>
@@ -1321,12 +1433,18 @@ const db=firebase.firestore(),auth=firebase.auth(),M_UID="PNssYZn1wNUGjmzeAq1eHz
 const $=id=>document.getElementById(id);
 const esc=v=>v==null?"":String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 const money=n=>"$"+(Number(n)||0).toFixed(2);
+const fmtDate=d=>{
+ const ts=d?.createdAt;
+ if(ts?.toDate)return ts.toDate().toLocaleString([],{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+ if(ts?.seconds)return new Date(ts.seconds*1000).toLocaleString([],{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+ return d?.date?`${d.date}${d.time?" "+d.time:""}`:(d?.orderDate||"---");
+};
 const safe=v=>String(v).replace(/[^a-z0-9_-]/gi,"_").slice(0,100);
 const AGR=["All orders are final once placed.","Partial payment option accepted.","Agree to Terms and Conditions."];
 const STS=["Placed","Ordered","Shipping","In Stock","Delivering","Delivered","Cancelled"];
 const sc=s=>({delivered:"s-ok",cancelled:"s-bad",placed:"s-warn"}[String(s||"placed").toLowerCase()]||"");
 const TRASH='<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
-let orders=[],cur=null,first=true,rtok=0,hits=[],hi=0,clipDone=false;
+let orders=[],orderSequence=[],cur=null,first=true,rtok=0,hits=[],hi=0,clipDone=false,receiptImg=null,dragSrcId=null;
 
 /* notifications */
 function toast(msg,type="info",click){
@@ -1356,13 +1474,25 @@ auth.onAuthStateChanged(async user=>{
   loadOrders();
  }catch(e){console.error(e);toast("Could not verify your account.","err")}
 });
+function applyCustomOrder(list){
+ if(!orderSequence.length){
+  orderSequence=list.map(x=>x.id);
+  return list;
+ }
+ const map=new Map(list.map(x=>[x.id,x]));
+ const ordered=[];
+ orderSequence.forEach(id=>{if(map.has(id)){ordered.push(map.get(id));map.delete(id)}});
+ map.forEach(item=>{ordered.unshift(item);orderSequence.unshift(item.id)});
+ return ordered;
+}
 function loadOrders(){
  db.collection("orders").orderBy("createdAt","desc").onSnapshot(snap=>{
   if(!first)snap.docChanges().forEach(c=>{
    if(c.type==="added"&&!c.doc.metadata.hasPendingWrites){const d=c.doc.data();toast(`New order from ${d.customer||"a customer"} (${money(d.total)})`,"new",()=>openOrder(c.doc.id))}
   });
   first=false;
-  orders=snap.docs.map(x=>({id:x.id,d:x.data()}));
+  const fresh=snap.docs.map(x=>({id:x.id,d:x.data()}));
+  orders=applyCustomOrder(fresh);
   if(!clipDone){clipDone=true;setTimeout(()=>clipPaste().then(ok=>{if(!ok)addEventListener("pointerdown",()=>clipPaste(),{once:true})}),0)}
   renderTable();
  },e=>{console.error(e);toast("Live updates stopped. Refresh the page.","err")});
@@ -1389,7 +1519,7 @@ function showDD(q){
  const dd=$("dd");
  if(!q){dd.classList.remove("on");hits=[];$("sstat").textContent="Search by order ID, product or customer name";return}
  const all=find(q);hits=all.slice(0,8);hi=0;
- dd.innerHTML=hits.length?hits.map(({o,prod},i)=>`<button class="opt${i?"":" sel"}" data-id="${esc(o.id)}"><div class="r"><span>${esc(o.d.customer||"Unknown")}</span><span class="pill ${sc(o.d.status)}">${esc(o.d.status||"Placed")}</span></div><small>${esc(o.id)} · ${esc(o.d.orderDate||"---")} · ${money(o.d.total)}</small>${prod.length?`<small>Item: ${esc(prod.slice(0,2).join(", "))}</small>`:""}</button>`).join(""):`<div class="nores">No orders match “${esc(q)}”</div>`;
+ dd.innerHTML=hits.length?hits.map(({o,prod},i)=>`<button class="opt${i?"":" sel"}" data-id="${esc(o.id)}"><div class="r"><span>${esc(o.d.customer||"Unknown")}</span><span class="pill ${sc(o.d.status)}">${esc(o.d.status||"Placed")}</span></div><small>${esc(o.id)} · ${esc(fmtDate(o.d))} · ${money(o.d.total)}</small>${prod.length?`<small>Item: ${esc(prod.slice(0,2).join(", "))}</small>`:""}</button>`).join(""):`<div class="nores">No orders match “${esc(q)}”</div>`;
  dd.classList.add("on");
  $("sstat").textContent=all.length>8?`Showing 8 of ${all.length} matches`:`${all.length} match${all.length===1?"":"es"}`;
 }
@@ -1431,6 +1561,10 @@ async function sku(n){
  try{const s=await db.collection("products").where("name","==",n).limit(1).get();if(!s.empty)v=s.docs[0].data().sku||"N/A"}catch(e){}
  skuC.set(n,v);return v;
 }
+function removeReceiptImg(){
+ receiptImg=null;
+ if(cur)render(cur.id,cur.data);
+}
 async function render(id,d){
  const tok=++rtok,items=Array.isArray(d.items)?d.items:[];
  const lines=await Promise.all(items.map(async i=>({name:i.name,qty:Number(i.qty)||1,price:Number(i.price)||0,sels:Object.entries(i.selections||{}),sku:await sku(i.name)})));
@@ -1438,9 +1572,10 @@ async function render(id,d){
  const sub=lines.reduce((s,i)=>s+i.price*i.qty,0),disc=Array.isArray(d.discounts)?d.discounts:[],dt=disc.reduce((s,x)=>s+(Number(x.amount)||0),0);
  cur={id,data:d,calc:{lines,sub,disc,dt,fin:Math.max(0,sub-dt)}};cur.el=elementLine();
  const c=cur.calc,bx=a=>a.map(([k,v])=>`<div class="box"><b>${k}:</b> ${esc(v||"---")}</div>`).join("");
+ const imgHtml=receiptImg?`<div class="receipt-img-wrap"><img src="${receiptImg}" alt="Attached image"><button type="button" class="receipt-img-rm" title="Remove image" onclick="removeReceiptImg()">&times;</button></div>`:"";
  $("paper").innerHTML=`
- <div class="ph"><h1>STRIX SHOP</h1><p>Official Order Receipt • ID: ${esc(id)}</p></div>
- <section><div class="sec-t">Order info</div><div class="kv">${bx([["Order Date",d.orderDate],["Status",d.status||"Placed"],["Source",d.source||"Strix Shop Website"],["IP Address",d.ip]])}</div></section>
+ <div class="ph">${imgHtml}<h1>STRIX SHOP</h1><p>Official Order Receipt • ID: ${esc(id)}</p></div>
+ <section><div class="sec-t">Order info</div><div class="kv">${bx([["Order Date",fmtDate(d)],["Status",d.status||"Placed"],["Source",d.source||"Strix Shop Website"],["IP Address",d.ip]])}</div></section>
  <section><div class="sec-t">Customer information</div><div class="kv">${bx([["Customer",d.customer],["Email",d.email],["Grade",d.grade],["Homeroom",d.homeroom]])}</div></section>
  <section><div class="sec-t">Agreements &amp; legal</div><div class="box">${AGR.map(t=>`<div class="ag"><span>“${t}”</span><b>YES</b></div>`).join("")}</div></section>
  <section><div class="sec-t">Order items</div>${lines.map(i=>`<div class="it"><div><b>${esc(i.name)}</b>${i.sels.length?`<span class="sub">${esc(i.sels.map(([k,v])=>k+": "+v).join(" / "))}</span>`:""}<span class="sub">SKUID: ${esc(i.sku)}</span>${i.qty>1?`<span class="sub">Quantity: ${i.qty}</span>`:""}</div><b class="nw">${money(i.price*i.qty)}</b></div>`).join("")||'<div class="sub">No items.</div>'}</section>
@@ -1478,8 +1613,9 @@ function printed(){
 function thermalHTML(){
  const {data:d,id,calc:c}=cur,dot='<div class="th-dot"></div>',gap='<div class="th-gap"></div>';
  const R=(l,v)=>`<div class="th-row"><span>${l}</span><span>${v}</span></div>`,V=v=>esc(v||"---");
- return `<div class="th-title">Strix Shop Order Receipt</div><div class="th-id">Order ID: ${esc(id)}</div>${dot}
- <div class="th-u">${R("Order date:",V(d.orderDate))}${R("Printed:",printed())}${R("Status:",V(d.status||"Placed"))}${R("Source:",V(d.source||"Strix Shop Website"))}${R("IP:",V(d.ip))}${dot}
+ const thImg=receiptImg?`<img class="th-custom-img" src="${receiptImg}" alt="Attached image">`:"";
+ return `${thImg}<div class="th-title">Strix Shop Order Receipt</div><div class="th-id">Order ID: ${esc(id)}</div>${dot}
+ <div class="th-u">${R("Order date:",V(fmtDate(d)))}${R("Printed:",printed())}${R("Status:",V(d.status||"Placed"))}${R("Source:",V(d.source||"Strix Shop Website"))}${R("IP:",V(d.ip))}${dot}
  <div>Customer</div>${R("Name:",V(d.customer))}${R("Email:",V(d.email))}${R("Grade:",V(d.grade))}${R("Homeroom:",V(d.homeroom))}${dot}
  <div>Items</div>${gap}${c.lines.map(i=>`<div class="th-item">${R(esc(i.name),money(i.price*i.qty))}<div>SKU: ${esc(i.sku)}</div>${i.qty>1?`<div>Qty: ${i.qty}</div>`:""}${i.sels.map(([k,v])=>`<div>${esc(k)}: ${esc(v)}</div>`).join("")}</div>`).join("")}${dot}
  ${R("Subtotal",money(c.sub))}${c.disc.map(x=>R(esc(x.name),"-"+money(x.amount))).join("")}${R("Total discounts:","-"+money(c.dt))}${dot}
@@ -1498,7 +1634,7 @@ async function savePNG(btn){
  const label=btn.textContent;btn.disabled=true;btn.textContent="Creating…";
  try{
   const r=$("png-receipt");r.innerHTML=thermalHTML();
-  const logo=r.querySelector(".png-logo");
+  const logo=r.querySelector(".th-custom-img");
   if(logo&&!logo.complete)await new Promise(ok=>{logo.onload=ok;logo.onerror=ok});
   await new Promise(requestAnimationFrame);
   const c=await html2canvas(r,{backgroundColor:"#ffffff",scale:2,useCORS:true,allowTaint:false,logging:false,width:r.scrollWidth,height:r.scrollHeight});
@@ -1543,10 +1679,10 @@ async function saveDisc(){
  catch(e){console.error(e);toast("Failed to save discounts.","err")}
 }
 
-/* orders table */
+/* orders table + drag-to-reorder */
 function renderTable(){
- $("tb").innerHTML=orders.map(({id,d})=>{const s=d.status||"Placed";return `<tr data-id="${esc(id)}">
-  <td data-l="Order date">${esc(d.orderDate||"---")}</td>
+ $("tb").innerHTML=orders.map(({id,d})=>{const s=d.status||"Placed";return `<tr data-id="${esc(id)}" draggable="true">
+  <td data-l="Order date"><span class="drag-grip" title="Drag to reorder">⋮⋮</span>${esc(fmtDate(d))}</td>
   <td data-l="Status"><select class="ss ${sc(s)}" aria-label="Order status">${STS.map(x=>`<option${x===s?" selected":""}>${x}</option>`).join("")}</select></td>
   <td data-l="Customer">${esc(d.customer||"---")}</td><td data-l="Email">${esc(d.email||"---")}</td>
   <td data-l="Grade">${esc(d.grade||"---")}</td><td data-l="Homeroom">${esc(d.homeroom||"---")}</td>
@@ -1555,8 +1691,59 @@ function renderTable(){
  const n=orders.filter(o=>String(o.d.status||"Placed").toLowerCase()==="placed").length;
  $("pc").textContent=n;$("badge").classList.toggle("hot",n>0);
 }
-$("tb").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest("tr").dataset.id;b.dataset.a==="view"?openOrder(id):delOrder(id)});
-$("tb").addEventListener("change",e=>{if(e.target.matches("select"))setStatus(e.target.closest("tr").dataset.id,e.target.value)});
+
+const tb=$("tb");
+function clearDropIndicators(){
+ tb.querySelectorAll("tr").forEach(r=>r.classList.remove("drop-above","drop-below"));
+}
+tb.addEventListener("dragstart",e=>{
+ const tr=e.target.closest("tr[data-id]");
+ if(!tr)return;
+ dragSrcId=tr.dataset.id;
+ tr.classList.add("dragging");
+ e.dataTransfer.effectAllowed="move";
+ e.dataTransfer.setData("text/plain",dragSrcId);
+});
+tb.addEventListener("dragover",e=>{
+ if(!dragSrcId)return;
+ const tr=e.target.closest("tr[data-id]");
+ if(!tr||tr.dataset.id===dragSrcId)return;
+ e.preventDefault();
+ e.dataTransfer.dropEffect="move";
+ clearDropIndicators();
+ const rect=tr.getBoundingClientRect();
+ const after=(e.clientY-rect.top)>(rect.height/2);
+ tr.classList.add(after?"drop-below":"drop-above");
+});
+tb.addEventListener("dragleave",e=>{
+ const tr=e.target.closest("tr[data-id]");
+ if(tr&&!tr.contains(e.relatedTarget))tr.classList.remove("drop-above","drop-below");
+});
+tb.addEventListener("drop",e=>{
+ if(!dragSrcId)return;
+ e.preventDefault();
+ const tr=e.target.closest("tr[data-id]");
+ clearDropIndicators();
+ if(!tr||tr.dataset.id===dragSrcId)return;
+ const rect=tr.getBoundingClientRect();
+ const after=(e.clientY-rect.top)>(rect.height/2);
+ const fromIdx=orders.findIndex(o=>o.id===dragSrcId);
+ if(fromIdx===-1)return;
+ const [moved]=orders.splice(fromIdx,1);
+ let toIdx=orders.findIndex(o=>o.id===tr.dataset.id);
+ if(after)toIdx+=1;
+ orders.splice(toIdx,0,moved);
+ orderSequence=orders.map(o=>o.id);
+ renderTable();
+});
+tb.addEventListener("dragend",()=>{
+ dragSrcId=null;
+ clearDropIndicators();
+ tb.querySelectorAll("tr").forEach(r=>r.classList.remove("dragging"));
+});
+
+tb.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest("tr").dataset.id;b.dataset.a==="view"?openOrder(id):delOrder(id)});
+tb.addEventListener("change",e=>{if(e.target.matches("select"))setStatus(e.target.closest("tr").dataset.id,e.target.value)});
 async function setStatus(id,v){
  try{
   await db.collection("orders").doc(id).update({status:v});toast(`Status changed to ${v}.`,"ok");
@@ -1582,6 +1769,59 @@ async function bulkDel(){
   clearCur();toast("Table cleared.","ok");
  }catch(e){console.error(e);toast("Failed to clear the table.","err")}
 }
+
+/* image drag and drop (background or receipt attachment) */
+let fileDragDepth=0;
+function hasImageFile(e){
+ return e.dataTransfer&&Array.from(e.dataTransfer.types||[]).includes("Files");
+}
+window.addEventListener("dragenter",e=>{
+ if(!hasImageFile(e))return;
+ e.preventDefault();
+ fileDragDepth++;
+ const onStage=Boolean(e.target.closest("#stage")&&cur);
+ $("dropTitle").textContent=onStage?"Drop image to attach to receipt":"Drop image to update background";
+ $("dropSub").textContent=cur?"Drop inside the receipt box to attach it to this receipt, or anywhere else for the background":"Drop anywhere to change the page background";
+ $("dropOverlay").classList.add("on");
+});
+window.addEventListener("dragover",e=>{
+ if(!hasImageFile(e))return;
+ e.preventDefault();
+ e.dataTransfer.dropEffect="copy";
+ const onStage=Boolean(e.target.closest("#stage")&&cur);
+ $("stage").classList.toggle("drag-over",onStage);
+ $("dropTitle").textContent=onStage?"Drop image to attach to receipt":"Drop image to update background";
+});
+window.addEventListener("dragleave",e=>{
+ if(!hasImageFile(e))return;
+ fileDragDepth=Math.max(0,fileDragDepth-1);
+ if(fileDragDepth===0){
+  $("dropOverlay").classList.remove("on");
+  $("stage").classList.remove("drag-over");
+ }
+});
+window.addEventListener("drop",e=>{
+ if(!hasImageFile(e))return;
+ e.preventDefault();
+ fileDragDepth=0;
+ $("dropOverlay").classList.remove("on");
+ $("stage").classList.remove("drag-over");
+ const file=Array.from(e.dataTransfer.files||[]).find(f=>f.type.startsWith("image/"));
+ if(!file)return toast("Please drop a valid image file.","err");
+ const onStage=Boolean(e.target.closest("#stage")&&cur);
+ const reader=new FileReader();
+ reader.onload=()=>{
+  if(onStage){
+   receiptImg=reader.result;
+   render(cur.id,cur.data);
+   toast("Image attached to receipt.","ok");
+  }else{
+   $("bg").style.backgroundImage=`url('${reader.result}')`;
+   toast("Background image updated.","ok");
+  }
+ };
+ reader.readAsDataURL(file);
+});
 
 /* calculator */
 const ci=$("calcInput");
