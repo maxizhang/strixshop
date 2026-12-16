@@ -1,676 +1,384 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <link rel="icon" type="image/png" href="spfd.png">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Account | Strix Shop</title>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css">
-    <style>
-        :root {
-            --card-bg: rgba(1, 4, 11, 0.6);
-            --text-main: #f8fafc;
-            --accent: #ffffff;
-            --input-bg: rgba(255, 255, 255, 0.08);
-            --border: rgba(255, 255, 255, 0.22);
-            --error: #ff8a80;
-            --bg-color: #f8f9fa;
-        }
-
-        /* Ensure Quicksand is applied universally */
-        body, html, input, button, select, textarea, label, span {
-            font-family: 'Quicksand', sans-serif !important;
-        }
-
-        body, html {
-            margin: 0; padding: 0; width: 100%; min-height: 100%;
-            color: var(--text-main);
-            overflow-x: hidden;
-        }
-
-        /* Background, overlay and navbar come from styles.css, same as 401.html */
-
-        .container {
-            position: relative;
-            display: flex; flex-direction: column; align-items: center;
-            min-height: 100vh; z-index: 10;
-            padding: 110px 20px 50px 20px; /* Top padding increased to clear the fixed navbar */
-            box-sizing: border-box;
-            max-width: 750px;
-            margin: 0 auto;
-        }
-
-        h2 {
-            font-weight: 600; margin: 0 0 6px; letter-spacing: 2px;
-            font-size: 2.2rem; text-align: center; text-transform: uppercase;
-            width: 100%;
-            color: var(--text-main);
-            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-        }
-
-        .subhead {
-            text-align: center;
-            width: 100%;
-            margin: 0 0 1.8rem;
-            font-size: 0.95rem;
-            opacity: 0.85;
-            font-weight: 500;
-        }
-
-        .progress-wrap { width: 100%; margin-bottom: 28px; }
-        .progress-track {
-            width: 100%; height: 6px; border-radius: 10px;
-            background: rgba(255, 255, 255, 0.2); overflow: hidden;
-        }
-        .progress-fill {
-            height: 100%; width: 16.6%; background: #ffffff;
-            border-radius: 10px; transition: width 0.4s ease;
-        }
-        .progress-label {
-            display: flex; justify-content: space-between;
-            font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
-            letter-spacing: 1px; opacity: 0.85; margin-top: 8px;
-        }
-
-        .slide-viewport { width: 100%; position: relative; overflow: hidden; }
-
-        .glass-section {
-            background: var(--card-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            padding: 1.5rem;
-            border-radius: 18px;
-            width: 100%;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            box-sizing: border-box;
-            display: none;
-            opacity: 0;
-            transform: translateX(24px);
-            animation: slide-in 0.35s ease forwards;
-        }
-        .glass-section.active-step { display: block; }
-
-        @keyframes slide-in {
-            from { opacity: 0; transform: translateX(24px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-        .glass-section.slide-back { animation-name: slide-in-back; }
-        @keyframes slide-in-back {
-            from { opacity: 0; transform: translateX(-24px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .section-title {
-            font-size: 0.85rem; font-weight: 600; text-transform: uppercase;
-            color: var(--text-main); opacity: 0.8; margin: 0 0 20px 0;
-            letter-spacing: 2px; border-bottom: 1px solid var(--border);
-            padding-bottom: 8px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .full-line-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        @media (max-width: 600px) {
-            .form-grid { grid-template-columns: 1fr; }
-        }
-
-        .input-wrap {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            width: 100%;
-            min-width: 0;
-            box-sizing: border-box;
-        }
-
-        .field-label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-main);
-            opacity: 0.85;
-            padding-left: 15px;
-        }
-
-        input {
-            width: 100%;
-            height: 54px;
-            padding: 0 22px;
-            background: var(--input-bg);
-            border: 1px solid var(--border);
-            border-radius: 50px;
-            color: var(--text-main);
-            outline: none;
-            box-sizing: border-box;
-            font-size: 0.95rem;
-            transition: 0.3s;
-        }
-
-        input { color-scheme: dark; }
-        input::placeholder { color: rgba(255, 255, 255, 0.55); }
-        input:focus {
-            border-color: var(--accent);
-            background: rgba(255, 255, 255, 0.14);
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
-        }
-        input:-webkit-autofill {
-            -webkit-text-fill-color: #ffffff;
-            caret-color: #ffffff;
-            box-shadow: 0 0 0 1000px rgba(30, 41, 59, 0.95) inset;
-        }
-
-        .select-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .select-btn {
-            padding: 13px 20px;
-            border-radius: 50px;
-            border: 1px solid var(--border);
-            background: var(--input-bg);
-            color: var(--text-main);
-            font-size: 0.9rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: 0.25s;
-            box-sizing: border-box;
-        }
-        .select-btn:hover { background: rgba(255, 255, 255, 0.18); border-color: var(--accent); }
-        .select-btn.active {
-            background: #ffffff;
-            color: #1c263b;
-            border-color: #ffffff;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-        }
-
-        .select-buttons.stacked { flex-direction: column; }
-        .select-buttons.stacked .select-btn {
-            text-align: left;
-            border-radius: 16px;
-            padding: 14px 20px;
-            width: 100%;
-        }
-
-        .google-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            width: 100%;
-            padding: 16px;
-            background: #ffffff;
-            color: #1c263b;
-            border: 1px solid var(--border);
-            border-radius: 50px;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-            transition: 0.3s;
-        }
-        .google-btn:hover { background: #f1f3f5; transform: translateY(-2px); }
-
-        .divider {
-            display: flex;
-            align-items: center;
-            text-align: center;
-            margin: 15px 0;
-            opacity: 0.75;
-            font-size: 0.8rem;
-            letter-spacing: 1px;
-        }
-        .divider::before, .divider::after {
-            content: '';
-            flex: 1;
-            border-bottom: 1px solid var(--border);
-        }
-        .divider::before { margin-right: .75em; }
-        .divider::after { margin-left: .75em; }
-
-        .shake { animation: shake 0.35s; }
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-6px); }
-            75% { transform: translateX(6px); }
-        }
-
-        .field-error {
-            color: var(--error);
-            font-size: 0.72rem;
-            font-weight: 500;
-            padding-left: 15px;
-            min-height: 1em;
-        }
-
-        .checkbox-group {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            margin: 15px 0;
-            cursor: pointer;
-            font-size: 0.85rem;
-            line-height: 1.5;
-            color: var(--text-main);
-        }
-        .checkbox-group input { width: auto; height: auto; margin-top: 4px; cursor: pointer; padding: 0; accent-color: #ffffff; }
-        .checkbox-group a { color: #bfdbfe; }
-
-        button.primary-btn, button#submitBtn {
-            width: 100%; padding: 18px;
-            background: #ffffff; color: #1c263b;
-            border: none; border-radius: 50px;
-            font-weight: 600; cursor: pointer; font-size: 1.1rem;
-            letter-spacing: 1px; transition: 0.3s;
-            box-sizing: border-box;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-        }
-        button.primary-btn:hover, button#submitBtn:hover { background: #e2e8f0; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
-        button.primary-btn.secondary-btn {
-            background: rgba(255, 255, 255, 0.12); color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.35); box-shadow: none;
-        }
-        button.primary-btn.secondary-btn:hover { background: rgba(255, 255, 255, 0.22); box-shadow: none; }
-        button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
-
-        .error-box {
-            color: var(--error); font-size: 0.9rem; text-align: center;
-            margin: 15px 0; min-height: 1.2em; font-weight: 500;
-            width: 100%;
-        }
-
-        .success-overlay {
-            position: fixed; inset: 0; background: rgba(10, 15, 28, 0.75);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); z-index: 100;
-            display: none; flex-direction: column; align-items: center;
-            justify-content: center; text-align: center;
-            color: var(--text-main);
-        }
-
-        .password-wrap { position: relative; width: 100%; }
-        .password-wrap input { padding-right: 55px; }
-        .eye-btn {
-            position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
-            background: none; border: none; cursor: pointer; padding: 0;
-            width: auto; height: auto; opacity: 0.6; transition: 0.3s;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--text-main);
-        }
-        .eye-btn:hover { opacity: 1; }
-
-        .nav-controls {
-            display: flex;
-            gap: 15px;
-            width: 100%;
-            margin-top: 24px;
-        }
-        .nav-controls button { padding: 16px; font-size: 1rem; }
-        .skip-link {
-            text-align: center;
-            width: 100%;
-            margin-top: 14px;
-            font-size: 0.8rem;
-            opacity: 0.8;
-        }
-        .skip-link a { color: var(--text-main); }
-    </style>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="spfd.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strix Shop | Create Account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --card-bg: rgba(255,255,255,0.85); --text-main: #1c263b; --accent: #313b40; --input-bg: rgba(0,0,0,0.03); --border: rgba(44,62,80,0.15); --error: #e74c3c; --bg-color: #f8f9fa; }
+    body, html, input, button, select, textarea, label, span { font-family: 'Quicksand', sans-serif !important; }
+    body, html { margin: 0; padding: 0; width: 100%; min-height: 100%; background: var(--bg-color); color: var(--text-main); overflow-x: hidden; }
+    .bg-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0.6; z-index: 0; transition: background-image 0.5s ease-in-out; }
+    .container { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 100vh; z-index: 10; padding: 50px 20px; box-sizing: border-box; max-width: 750px; margin: 0 auto; }
+    h2 { font-weight: 700; margin: 0 0 6px; letter-spacing: 2px; font-size: 2.2rem; text-align: center; text-transform: uppercase; width: 100%; color: var(--text-main); }
+    .subhead { text-align: center; width: 100%; margin: 0 0 1.8rem; font-size: 0.95rem; opacity: 0.65; font-weight: 500; }
+    .progress-wrap { width: 100%; margin-bottom: 28px; }
+    .progress-track { width: 100%; height: 6px; border-radius: 10px; background: rgba(44,62,80,0.1); overflow: hidden; }
+    .progress-fill { height: 100%; width: 16.6%; background: #2c3e50; border-radius: 10px; transition: width 0.4s ease; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: 0.55; margin-top: 8px; }
+    .slide-viewport { width: 100%; position: relative; overflow: hidden; }
+    .glass-section { background: rgba(255,255,255,0.7); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(5px); padding: 1.5rem; border-radius: 25px; width: 100%; border: 1px solid var(--border); box-sizing: border-box; display: none; opacity: 0; transform: translateX(24px); animation: slide-in 0.35s ease forwards; }
+    .glass-section.active-step { display: block; }
+    @keyframes slide-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+    .glass-section.slide-back { animation-name: slide-in-back; }
+    @keyframes slide-in-back { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: translateX(0); } }
+    .section-title { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--text-main); opacity: 0.6; margin: 0 0 20px 0; letter-spacing: 2px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; box-sizing: border-box; }
+    .full-line-grid { display: flex; flex-direction: column; gap: 20px; width: 100%; box-sizing: border-box; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .input-wrap { display: flex; flex-direction: column; gap: 5px; width: 100%; min-width: 0; box-sizing: border-box; }
+    .field-label { font-size: 0.75rem; font-weight: 700; color: var(--text-main); opacity: 0.6; padding-left: 15px; }
+    input { width: 100%; height: 54px; padding: 0 22px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 50px; color: var(--text-main); outline: none; box-sizing: border-box; font-size: 0.95rem; transition: 0.3s; }
+    input::placeholder { color: rgba(44,62,80,0.4); }
+    input:focus { border-color: var(--accent); background: rgba(255,255,255,0.9); box-shadow: 0 0 15px rgba(52,152,219,0.15); }
+    .select-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .select-btn { padding: 13px 20px; border-radius: 50px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text-main); font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: 0.25s; box-sizing: border-box; }
+    .select-btn:hover { background: rgba(255,255,255,0.9); border-color: var(--accent); }
+    .select-btn.active { background: #2c3e50; color: #ffffff; border-color: #2c3e50; box-shadow: 0 4px 12px rgba(44,62,80,0.25); }
+    .select-buttons.stacked { flex-direction: column; }
+    .select-buttons.stacked .select-btn { text-align: left; border-radius: 16px; padding: 14px 20px; width: 100%; }
+    .google-btn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 16px; background: #ffffff; color: #1c263b; border: 1px solid var(--border); border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: 0.3s; }
+    .google-btn:hover { background: #f1f3f5; transform: translateY(-2px); }
+    .divider { display: flex; align-items: center; text-align: center; margin: 15px 0; opacity: 0.5; font-size: 0.8rem; letter-spacing: 1px; }
+    .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid var(--border); }
+    .divider::before { margin-right: .75em; }
+    .divider::after { margin-left: .75em; }
+    .shake { animation: shake 0.35s; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .field-error { color: var(--error); font-size: 0.72rem; font-weight: 500; padding-left: 15px; min-height: 1em; }
+    .checkbox-group { display: flex; align-items: flex-start; gap: 12px; margin: 15px 0; cursor: pointer; font-size: 0.85rem; line-height: 1.5; color: var(--text-main); }
+    .checkbox-group input { width: auto; height: auto; margin-top: 4px; cursor: pointer; padding: 0; }
+    button.primary-btn, button#submitBtn { width: 100%; padding: 18px; background: #2c3e50; color: #ffffff; border: none; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 1.1rem; letter-spacing: 1px; transition: 0.3s; box-sizing: border-box; box-shadow: 0 4px 15px rgba(44,62,80,0.2); }
+    button.primary-btn:hover, button#submitBtn:hover { background: #34495e; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(44,62,80,0.3); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+    .error-box { color: var(--error); font-size: 0.9rem; text-align: center; margin: 15px 0; min-height: 1.2em; font-weight: 500; width: 100%; }
+    .success-overlay { position: fixed; inset: 0; background: #ffffff; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--text-main); }
+    .password-wrap { position: relative; width: 100%; }
+    .password-wrap input { padding-right: 55px; }
+    .eye-btn { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 0; width: auto; height: auto; opacity: 0.6; transition: 0.3s; display: flex; align-items: center; justify-content: center; color: var(--text-main); }
+    .eye-btn:hover { opacity: 1; }
+    .nav-controls { display: flex; gap: 15px; width: 100%; margin-top: 24px; }
+    .nav-controls button { padding: 16px; font-size: 1rem; }
+    .skip-link { text-align: center; width: 100%; margin-top: 14px; font-size: 0.8rem; opacity: 0.55; }
+    .skip-link a { color: var(--text-main); }
+  </style>
 </head>
 <body>
 
-<!--Background-->
-<div class="bg" id="bg"></div>
-<div class="overlay"></div>
-
-<!--Navbar-->
-<nav class="navbar">
-    <a href="createacc.html" class="logo">
-        <img src="logoh.png" alt="Strix Shop">
-    </a>
-
-    <div class="navRight">
-        <a href="index.html" class="navHome">
-            <i class="fa-solid fa-home" aria-hidden="true"></i>
-            Home
-        </a>
-        <span class="navDivider"></span>
-        <span class="navTitle">Create Account</span>
-    </div>
-</nav>
+<div class="bg-layer" id="bg-layer"></div>
 
 <div class="container">
+  <h2>Create Your Account</h2>
+  <p class="subhead">One step at a time — takes about a minute</p>
 
-    <h2>Create Your Account</h2>
-    <p class="subhead">One step at a time — takes about a minute</p>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-label"><span id="progress-text">Step 1 of 6</span><span id="progress-percent">17%</span></div>
+  </div>
 
-    <div class="progress-wrap">
-        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-        <div class="progress-label"><span id="progress-text">Step 1 of 6</span><span id="progress-percent">17%</span></div>
+  <form id="reg-form" style="width: 100%;">
+    <div class="slide-viewport">
+
+      <!-- Step 1: Identity -->
+      <div class="glass-section active-step" data-step="1">
+        <div class="section-title">Identity</div>
+        <div class="form-grid">
+          <div class="input-wrap"><span class="field-label">First Name</span><input type="text" id="f-name" placeholder="E.g. Harry" required></div>
+          <div class="input-wrap"><span class="field-label">Last Name</span><input type="text" id="l-name" placeholder="E.g. Potter" required></div>
+          <div class="input-wrap"><span class="field-label">Date of Birth</span><input type="date" id="dob" required></div>
+          <div class="input-wrap"><span class="field-label">Current Age</span><input type="number" id="age" min="12" max="120" required></div>
+        </div>
+      </div>
+
+      <!-- Step 2: Sign-In Method -->
+      <div class="glass-section" data-step="2">
+        <div class="section-title">Sign-In Method</div>
+        <div class="full-line-grid">
+          <button type="button" id="googleAuthBtn" class="google-btn">
+            <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.63-.05-1.25-.15-1.84H9v3.48h4.84c-.21 1.12-.84 2.07-1.79 2.71v2.25h2.9c1.7-1.57 2.69-3.88 2.69-6.6z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.25c-.81.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.73H.96v2.32C2.45 15.98 5.48 18 9 18z"/><path fill="#FBBC05" d="M3.95 10.7c-.18-.54-.28-1.12-.28-1.7s.1-1.16.28-1.7V4.98H.96C.35 6.18 0 7.55 0 9s.35 2.82.96 4.02l2.99-2.32z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.48 0 2.45 2.02.96 4.98l2.99 2.32c.71-2.14 2.7-3.72 5.05-3.72z"/></svg>
+            Continue with Google
+          </button>
+          <div class="divider">Or use email & password</div>
+          <div class="input-wrap"><span class="field-label">Email Address</span><input type="email" id="email" placeholder="harrypotter@hogwarts.edu"></div>
+          <div class="input-wrap">
+            <span class="field-label">Password</span>
+            <div class="password-wrap">
+              <input type="password" id="pass" placeholder="Min 8 characters" minlength="8" autocomplete="new-password">
+              <button type="button" class="eye-btn" onclick="togglePassword('pass', this)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Gender & Grade -->
+      <div class="glass-section" data-step="3">
+        <div class="section-title">Profile & Details</div>
+        <div class="full-line-grid">
+          <div class="input-wrap">
+            <span class="field-label">Gender</span>
+            <div class="select-buttons" data-field="gender" data-required="true">
+              <button type="button" class="select-btn" data-value="other">Other</button>
+              <button type="button" class="select-btn" data-value="female">Female</button>
+              <button type="button" class="select-btn" data-value="male">Male</button>
+            </div>
+            <span class="field-error" id="gender-error"></span>
+            <input type="hidden" id="gender">
+          </div>
+          <div class="input-wrap">
+            <span class="field-label">Grade Level</span>
+            <div class="select-buttons" data-field="grade" data-required="true">
+              <button type="button" class="select-btn" data-value="9">Grade 9</button>
+              <button type="button" class="select-btn" data-value="10">Grade 10</button>
+              <button type="button" class="select-btn" data-value="11">Grade 11</button>
+              <button type="button" class="select-btn" data-value="12">Grade 12</button>
+            </div>
+            <span class="field-error" id="grade-error"></span>
+            <input type="hidden" id="grade">
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Profile Picture (Optional) -->
+      <div class="glass-section" data-step="4">
+        <div class="section-title">Profile Picture <strong>(Optional)</strong></div>
+        <div class="full-line-grid">
+          <div class="input-wrap"><span class="field-label">Profile Image Link</span><input type="url" id="pfp" placeholder="Paste URL (optional)"></div>
+        </div>
+        <div class="skip-link">You can skip this and add it later.</div>
+      </div>
+
+      <!-- Step 5: Account Recovery (Optional) -->
+      <div class="glass-section" data-step="5">
+        <div class="section-title">Account Recovery <strong>(Optional)</strong></div>
+        <div class="full-line-grid">
+          <div class="input-wrap">
+            <span class="field-label">Security Question</span>
+            <div class="select-buttons stacked" data-field="sec-question">
+              <button type="button" class="select-btn" data-value="What is your favorite color?">What is your favorite color?</button>
+              <button type="button" class="select-btn" data-value="What city were you born in?">What city were you born in?</button>
+              <button type="button" class="select-btn" data-value="What is your pet's name?">What is your pet's name?</button>
+            </div>
+            <input type="hidden" id="sec-question">
+          </div>
+          <div class="input-wrap"><span class="field-label">Security Answer</span><input type="text" id="sec-answer" placeholder="Your Answer"></div>
+        </div>
+        <div class="skip-link">You can skip this and add it later.</div>
+      </div>
+
+      <!-- Step 6: Compliance -->
+      <div class="glass-section" data-step="6">
+        <div class="section-title">Compliance</div>
+        <label class="checkbox-group"><input type="checkbox" id="check-terms" required><span>I verify that I agree to the <a href="terms.html" target="_blank">Terms and Conditions</a>.</span></label>
+        <label class="checkbox-group"><input type="checkbox" id="check-privacy" required><span>I agree to the <a href="privacypolicy.html" target="_blank">Privacy Policy</a>.</span></label>
+        <label class="checkbox-group"><input type="checkbox" id="check-bot" required><span>I am an authorized human and not a robot.</span></label>
+        <div id="error-msg" class="error-box"></div>
+        <button type="submit" id="submitBtn">Generate Account</button>
+      </div>
     </div>
 
-    <form id="reg-form" style="width: 100%;">
-
-        <div class="slide-viewport">
-
-            <!-- Step 1: Identity -->
-            <div class="glass-section active-step" data-step="1">
-                <div class="section-title">Identity</div>
-                <div class="form-grid">
-                    <div class="input-wrap">
-                        <span class="field-label">First Name</span>
-                        <input type="text" id="f-name" placeholder="E.g. Harry" required>
-                    </div>
-                    <div class="input-wrap">
-                        <span class="field-label">Last Name</span>
-                        <input type="text" id="l-name" placeholder="E.g. Potter" required>
-                    </div>
-                    <div class="input-wrap">
-                        <span class="field-label">Date of Birth</span>
-                        <input type="date" id="dob" required>
-                    </div>
-                    <div class="input-wrap">
-                        <span class="field-label">Current Age</span>
-                        <input type="number" id="age" min="12" max="120" required>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 2: Sign-In Method -->
-            <div class="glass-section" data-step="2">
-                <div class="section-title">Sign-In Method</div>
-                <div class="full-line-grid">
-                    <button type="button" id="googleAuthBtn" class="google-btn">
-                        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.63-.05-1.25-.15-1.84H9v3.48h4.84c-.21 1.12-.84 2.07-1.79 2.71v2.25h2.9c1.7-1.57 2.69-3.88 2.69-6.6z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.25c-.81.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.73H.96v2.32C2.45 15.98 5.48 18 9 18z"/><path fill="#FBBC05" d="M3.95 10.7c-.18-.54-.28-1.12-.28-1.7s.1-1.16.28-1.7V4.98H.96C.35 6.18 0 7.55 0 9s.35 2.82.96 4.02l2.99-2.32z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.48 0 2.45 2.02.96 4.98l2.99 2.32c.71-2.14 2.7-3.72 5.05-3.72z"/></svg>
-                        Continue with Google
-                    </button>
-
-                    <div class="divider">Or use email & password</div>
-
-                    <div class="input-wrap">
-                        <span class="field-label">Email Address</span>
-                        <input type="email" id="email" placeholder="harrypotter@hogwarts.edu">
-                    </div>
-                    <div class="input-wrap">
-                        <span class="field-label">Password</span>
-                        <div class="password-wrap">
-                            <input type="password" id="pass" placeholder="Min 8 characters" minlength="8" autocomplete="new-password">
-                            <button type="button" class="eye-btn" onclick="togglePassword('pass', this)">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 3: Gender, Pronouns, School & Grade -->
-            <div class="glass-section" data-step="3">
-                <div class="section-title">Profile & Details</div>
-                <div class="full-line-grid">
-                    <div class="input-wrap">
-                        <span class="field-label">Gender</span>
-                        <div class="select-buttons" data-field="gender" data-required="true">
-                            <button type="button" class="select-btn" data-value="other">Other</button>
-                            <button type="button" class="select-btn" data-value="female">Female</button>
-                            <button type="button" class="select-btn" data-value="male">Male</button>
-                        </div>
-                        <span class="field-error" id="gender-error"></span>
-                        <input type="hidden" id="gender">
-                    </div>
-                    <div class="input-wrap">
-                        <span class="field-label">Grade Level</span>
-                        <div class="select-buttons" data-field="grade" data-required="true">
-                            <button type="button" class="select-btn" data-value="9">Grade 9</button>
-                            <button type="button" class="select-btn" data-value="10">Grade 10</button>
-                            <button type="button" class="select-btn" data-value="11">Grade 11</button>
-                            <button type="button" class="select-btn" data-value="12">Grade 12</button>
-                        </div>
-                        <span class="field-error" id="grade-error"></span>
-                        <input type="hidden" id="grade">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 4: Profile Picture (Optional) -->
-            <div class="glass-section" data-step="4">
-                <div class="section-title">Profile Picture <strong>(Optional)</strong></div>
-                <div class="full-line-grid">
-                    <div class="input-wrap">
-                        <span class="field-label">Profile Image Link</span>
-                        <input type="url" id="pfp" placeholder="Paste URL (optional)">
-                    </div>
-                </div>
-                <div class="skip-link">You can skip this and add it later.</div>
-            </div>
-
-            <!-- Step 5: Account Recovery (Optional) -->
-            <div class="glass-section" data-step="5">
-                <div class="section-title">Account Recovery <strong>(Optional)</strong></div>
-                <div class="full-line-grid">
-                    <div class="input-wrap">
-                        <span class="field-label">Security Question</span>
-                        <div class="select-buttons stacked" data-field="sec-question">
-                            <button type="button" class="select-btn" data-value="What is your favorite color?">What is your favorite color?</button>
-                            <button type="button" class="select-btn" data-value="What city were you born in?">What city were you born in?</button>
-                            <button type="button" class="select-btn" data-value="What is your pet's name?">What is your pet's name?</button>
-                        </div>
-                        <input type="hidden" id="sec-question">
-                    </div>
-                    <div class="input-wrap">
-                        <span class="field-label">Security Answer</span>
-                        <input type="text" id="sec-answer" placeholder="Your Answer">
-                    </div>
-                </div>
-                <div class="skip-link">You can skip this and add it later.</div>
-            </div>
-
-            <!-- Step 6: Compliance -->
-            <div class="glass-section" data-step="6">
-                <div class="section-title">Compliance</div>
-                <label class="checkbox-group">
-                    <input type="checkbox" id="check-terms" required>
-                    <span>I verify that I agree to the <a href="terms.html" target="_blank">Terms and Conditions</a>.</span>
-                </label>
-                <label class="checkbox-group">
-                    <input type="checkbox" id="check-privacy" required>
-                    <span>I agree to the <a href="privacypolicy.html" target="_blank">Privacy Policy</a>.</span>
-                </label>
-                <label class="checkbox-group">
-                    <input type="checkbox" id="check-bot" required>
-                    <span>I am an authorized human and not a robot.</span>
-                </label>
-
-                <div id="error-msg" class="error-box"></div>
-
-                <button type="submit" id="submitBtn">Generate Account</button>
-            </div>
-
-        </div>
-
-        <div class="nav-controls">
-            <button type="button" id="prevBtn" class="primary-btn secondary-btn" style="display: none;">Back</button>
-            <button type="button" id="nextBtn" class="primary-btn">Next</button>
-        </div>
-
-    </form>
+    <div class="nav-controls">
+      <button type="button" id="prevBtn" class="primary-btn" style="background: #e0e0e0; color: #2c3e50; display: none;">Back</button>
+      <button type="button" id="nextBtn" class="primary-btn">Next</button>
+    </div>
+  </form>
 </div>
 
 <div id="success-screen" class="success-overlay">
-    <h1>Success!</h1>
-    <p>Returning to portal...</p>
+  <h1>Success!</h1>
+  <p>Returning to portal...</p>
 </div>
 
 <script>
-    // random bg
-    const number = Math.floor(Math.random() * 12) + 1;
-    document.getElementById("bg").style.backgroundImage = "url('bg" + number + ".png')";
+  const randomBgIndex = Math.floor(Math.random() * 12) + 1;
+  document.getElementById('bg-layer').style.backgroundImage = `url('bg${randomBgIndex}.png')`;
 
-    window.togglePassword = function(fieldId, btn) {
-        const inputField = document.getElementById(fieldId);
-        inputField.type = inputField.type === "password" ? "text" : "password";
-    };
+  window.togglePassword = function(fieldId) {
+    const field = document.getElementById(fieldId);
+    field.type = field.type === "password" ? "text" : "password";
+  };
 
-    function setSelectValue(fieldId, value) {
-        const hidden = document.getElementById(fieldId);
-        if (!hidden) return;
-        hidden.value = value;
-        const group = document.querySelector(`.select-buttons[data-field="${fieldId}"]`);
-        if (group) {
-            group.classList.remove('invalid');
-            group.querySelectorAll('.select-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.value === value);
-            });
-        }
-        const errEl = document.getElementById(fieldId + '-error');
-        if (errEl) errEl.textContent = '';
+  function setSelectValue(fieldId, value) {
+    const hidden = document.getElementById(fieldId);
+    if (!hidden) return;
+    hidden.value = value;
+    const group = document.querySelector(`.select-buttons[data-field="${fieldId}"]`);
+    if (group) {
+      group.classList.remove('invalid');
+      group.querySelectorAll('.select-btn').forEach(b => b.classList.toggle('active', b.dataset.value === value));
     }
-    window.setSelectValue = setSelectValue;
+    const errEl = document.getElementById(fieldId + '-error');
+    if (errEl) errEl.textContent = '';
+  }
+  window.setSelectValue = setSelectValue;
 
-    document.querySelectorAll('.select-buttons').forEach(group => {
-        const fieldId = group.dataset.field;
-        group.querySelectorAll('.select-btn').forEach(btn => {
-            btn.addEventListener('click', () => setSelectValue(fieldId, btn.dataset.value));
-        });
+  document.querySelectorAll('.select-buttons').forEach(group => {
+    group.querySelectorAll('.select-btn').forEach(btn => {
+      btn.addEventListener('click', () => setSelectValue(group.dataset.field, btn.dataset.value));
     });
+  });
 </script>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyDKed-yuAcwqKqcL6fn2WnBhRPcq-PbDtU",
-        authDomain: "strix-shop.firebaseapp.com",
-        projectId: "strix-shop"
-    };
+  const firebaseConfig = {
+    apiKey: "AIzaSyDKed-yuAcwqKqcL6fn2WnBhRPcq-PbDtU",
+    authDomain: "strix-shop.firebaseapp.com",
+    projectId: "strix-shop"
+  };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
 
-    // DOB Auto-calculator
-    const dobInput = document.getElementById('dob');
-    dobInput.addEventListener('change', function() {
-        const dobDate = new Date(this.value);
-        if (isNaN(dobDate.getTime())) return;
-        const today = new Date();
-        let age = today.getFullYear() - dobDate.getFullYear();
-        if (age >= 0) document.getElementById('age').value = age;
+  const $ = id => document.getElementById(id);
+  const val = id => $(id).value.trim();
+
+  let newUser = null; // the account made or chosen on this page
+  let currentStep = 1;
+  const totalSteps = 6;
+  const sections = document.querySelectorAll('.glass-section');
+  const prevBtn = $('prevBtn');
+  const nextBtn = $('nextBtn');
+
+  // Age from date of birth
+  $('dob').addEventListener('change', function() {
+    const [y, m, d] = this.value.split('-').map(Number);
+    if (!y) return;
+    const today = new Date();
+    const month = today.getMonth() + 1;
+    let age = today.getFullYear() - y;
+    if (month < m || (month === m && today.getDate() < d)) age--;
+    if (age >= 0) $('age').value = age;
+  });
+
+  $('googleAuthBtn').addEventListener('click', async () => {
+    try {
+      const result = await signInWithPopup(auth, new GoogleAuthProvider());
+      newUser = result.user;
+      if (newUser.email) $('email').value = newUser.email;
+      $('pass').value = '';
+      $('email').required = false;
+      $('pass').required = false;
+      currentStep++;
+      showStep('forward');
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+
+  function updateProgress() {
+    const pct = Math.round((currentStep / totalSteps) * 100);
+    $('progress-fill').style.width = pct + '%';
+    $('progress-text').textContent = `Step ${currentStep} of ${totalSteps}`;
+    $('progress-percent').textContent = pct + '%';
+  }
+
+  function showStep(direction) {
+    sections.forEach((sec, idx) => {
+      sec.classList.remove('active-step', 'slide-back');
+      if (idx + 1 === currentStep) {
+        sec.classList.add('active-step');
+        if (direction === 'back') sec.classList.add('slide-back');
+      }
     });
+    prevBtn.style.display = currentStep > 1 ? 'block' : 'none';
+    nextBtn.style.display = currentStep === totalSteps ? 'none' : 'block';
+    updateProgress();
+  }
 
-    // Google Sign-in Trigger button
-    document.getElementById('googleAuthBtn').addEventListener('click', async () => {
-        const provider = new GoogleAuthProvider();
-        try {
-            const result = await signInWithPopup(auth, provider);
-            const user = result.user;
-            if (user.email) {
-                document.getElementById('email').value = user.email;
-            }
-            currentStep++;
-            showStep('forward');
-        } catch (error) {
-            document.getElementById('error-msg').innerText = error.message;
-        }
-    });
+  nextBtn.addEventListener('click', () => {
+    const section = document.querySelector(`.glass-section[data-step="${currentStep}"]`);
 
-    let currentStep = 1;
-    const totalSteps = 6;
-    const sections = document.querySelectorAll('.glass-section');
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    const progressFill = document.getElementById('progress-fill');
-    const progressText = document.getElementById('progress-text');
-    const progressPercent = document.getElementById('progress-percent');
-
-    function updateProgress() {
-        const pct = Math.round((currentStep / totalSteps) * 100);
-        progressFill.style.width = pct + '%';
-        progressText.textContent = `Step ${currentStep} of ${totalSteps}`;
-        progressPercent.textContent = pct + '%';
+    if (currentStep === 2 && !newUser) {
+      $('email').required = true;
+      $('pass').required = true;
     }
 
-    function showStep(direction) {
-        sections.forEach((sec, idx) => {
-            sec.classList.remove('active-step', 'slide-back');
-            if (idx + 1 === currentStep) {
-                sec.classList.add('active-step');
-                if (direction === 'back') sec.classList.add('slide-back');
-            }
-        });
-        prevBtn.style.display = currentStep > 1 ? 'block' : 'none';
-        nextBtn.style.display = currentStep === totalSteps ? 'none' : 'block';
-        updateProgress();
+    for (const input of section.querySelectorAll('input')) {
+      if (!input.checkValidity()) {
+        input.reportValidity();
+        return;
+      }
     }
 
-    nextBtn.addEventListener('click', () => {
-        const currentSection = document.querySelector(`.glass-section[data-step="${currentStep}"]`);
-        let valid = true;
-
-        currentSection.querySelectorAll('input[required]').forEach(input => {
-            if (!input.checkValidity()) {
-                input.reportValidity();
-                valid = false;
-            }
-        });
-
-        if (valid && currentStep < totalSteps) {
-            currentStep++;
-            showStep('forward');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+    let valid = true;
+    section.querySelectorAll('.select-buttons[data-required]').forEach(group => {
+      const id = group.dataset.field;
+      if (!$(id).value) {
+        $(id + '-error').textContent = 'Please pick one.';
+        valid = false;
+      }
     });
 
-    prevBtn.addEventListener('click', () => {
-        if (currentStep > 1) {
-            currentStep--;
-            showStep('back');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-    });
+    if (valid && currentStep < totalSteps) {
+      currentStep++;
+      showStep('forward');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
 
-    // Final Form Submission Handler
-    const regForm = document.getElementById('reg-form');
-    regForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const errorMsg = document.getElementById('error-msg');
-        errorMsg.innerText = "";
+  prevBtn.addEventListener('click', () => {
+    if (currentStep > 1) {
+      currentStep--;
+      showStep('back');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
 
-        const email = document.getElementById('email').value.trim();
-        const password = document.getElementById('pass').value.trim();
+  // Scramble the security answer so it is never stored as plain text
+  async function hashAnswer(text) {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
 
-        try {
-            document.getElementById('submitBtn').disabled = true;
-            document.getElementById('submitBtn').innerText = "Creating Account...";
+  $('reg-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorMsg = $('error-msg');
+    const submitBtn = $('submitBtn');
+    errorMsg.innerText = "";
 
-            if (!auth.currentUser && email && password) {
-                await createUserWithEmailAndPassword(auth, email, password);
-            }
+    try {
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Creating Account...";
 
-            document.getElementById('success-screen').style.display = 'flex';
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 2000);
-        } catch (err) {
-            errorMsg.innerText = err.message;
-            document.getElementById('submitBtn').disabled = false;
-            document.getElementById('submitBtn').innerText = "Generate Account";
-        }
-    });
+      // Make the account only if this page hasn't already
+      if (!newUser) {
+        const cred = await createUserWithEmailAndPassword(auth, val('email'), $('pass').value);
+        newUser = cred.user;
+      }
+
+      const answer = val('sec-answer').toLowerCase();
+
+      // Save the profile to Firestore
+      await setDoc(doc(db, "users", newUser.uid), {
+        firstName: val('f-name'),
+        lastName: val('l-name'),
+        dob: val('dob'),
+        age: Number(val('age')),
+        email: newUser.email,
+        gender: val('gender'),
+        grade: val('grade'),
+        pfp: val('pfp'),
+        securityQuestion: val('sec-question'),
+        securityAnswerHash: answer ? await hashAnswer(newUser.uid + answer) : "",
+        createdAt: serverTimestamp()
+      }, { merge: true });
+
+      $('success-screen').style.display = 'flex';
+      setTimeout(() => { window.location.href = 'index.html'; }, 2000);
+    } catch (err) {
+      errorMsg.innerText = err.message;
+      submitBtn.disabled = false;
+      submitBtn.innerText = "Generate Account";
+    }
+  });
 </script>
 </body>
 </html>
