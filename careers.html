@@ -23,6 +23,7 @@
             --radius-main: 32px;
         }
 
+        /* Fixed: was `- {` instead of `* {` */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -92,8 +93,6 @@
             position: sticky;
             top: 0;
             z-index: 1000;
-
-
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             display: flex;
             align-items: center;
@@ -114,6 +113,7 @@
             cursor: pointer;
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
             transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: block;
         }
 
         .logo-box img:hover {
@@ -192,16 +192,17 @@
         .container {
             position: relative;
             z-index: 10;
-            max-width: 1100px;
+            max-width: 1000px;
             margin: 0 auto 50px auto;
             padding: 0 20px;
             flex: 1;
             width: 100%;
         }
 
+        /* Balanced 2x2 Grid for 4 cards */
         .help-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(2, 1fr);
             gap: 24px;
             margin-bottom: 30px;
         }
@@ -217,6 +218,7 @@
             transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1), background 0.35s cubic-bezier(0.4, 0, 0.2, 1);
             display: flex;
             flex-direction: column;
+            height: 100%;
         }
 
         .help-card:hover {
@@ -237,13 +239,14 @@
         }
 
         .mini-label {
-            font-family: 'Quicksand', monospace;
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             letter-spacing: 1px;
             color: var(--primary);
-
             margin-bottom: 10px;
             font-weight: 700;
+            text-transform: uppercase;
         }
 
         .help-content h2 {
@@ -286,7 +289,7 @@
         .support-left h2 {
             font-size: 22px;
             font-weight: 700;
-            margin: 8px 0 10px 0;
+            margin: 4px 0 10px 0;
             color: #1e1b4b;
         }
 
@@ -338,7 +341,10 @@
             background: rgba(255, 255, 255, 0.15);
         }
 
-        @media (max-width: 850px) {
+        @media (max-width: 768px) {
+            .help-grid {
+                grid-template-columns: 1fr;
+            }
             .support-panel {
                 flex-direction: column;
                 align-items: flex-start;
@@ -382,38 +388,29 @@
 
     <section class="help-grid">
         <div class="help-card">
-            <div class="help-card">
             <div class="help-content">
                 <div class="mini-label">1 position</div>
                 <h2>Marketing Manager</h2>
                 <p>
-                    Develops and executes marketing strategies, Lead promotional campaigns, Drives brand growth, Promote Brand Identity, etc.
-                </p>
-            </div>
-        </div>
-            <div class="help-content">
-                <div class="mini-label">2 positions</div>
-                <h2>Legal & Compliance</h2>
-                <p>
-                    Review contracts, Protect corporate intellectual property, Represent company in legal matters, Risk management, Provide legal advice, etc.
+                    Develops and executes marketing strategies, leads promotional campaigns, drives brand growth, promotes brand identity, etc.
                 </p>
             </div>
         </div>
         <div class="help-card">
             <div class="help-content">
-                <div class="mini-label">3 position</div>
-                <h2>Sales</h2>
+                <div class="mini-label">1 position</div>
+                <h2>Legal and Compliance</h2>
                 <p>
-                    Communicate with customers, Customer Support, Promote Sales, Maintain sales records, etc.
+                    Review contracts, protect corporate intellectual property, represent company in legal matters, risk management, provide legal advice, etc.
                 </p>
             </div>
         </div>
         <div class="help-card">
             <div class="help-content">
-                <div class="mini-label">3 position</div>
+                <div class="mini-label">3 positions</div>
                 <h2>Sales</h2>
                 <p>
-                    Communicate with customers, Customer Support, Promote Sales, Maintain sales records, etc.
+                    Communicate with customers, customer support, promote sales, maintain sales records, etc.
                 </p>
             </div>
         </div>
@@ -422,7 +419,25 @@
                 <div class="mini-label">1 position</div>
                 <h2>Graphic Designer</h2>
                 <p>
-                    Design visual concepts, such as logos, digital prints, tags, may need to draw Storyboards for Strix Media, etc.
+                    Design visual concepts, such as logos, digital prints, tags, may need to draw storyboards for Strix Media, etc.
+                </p>
+            </div>
+        </div>
+        <div class="help-card">
+            <div class="help-content">
+                <div class="mini-label">1 positions</div>
+                <h2>General Manager</h2>
+                <p>
+                    Oversees daily operations, Check departmental progress, Improves performance, Executes strategies, Strategic planning, etc.
+                </p>
+            </div>
+        </div>
+        <div class="help-card">
+            <div class="help-content">
+                <div class="mini-label">1 positions</div>
+                <h2>Producer</h2>
+                <p>
+                    Creative story telling, Script writing, Develop projects, Oversee Production, etc.
                 </p>
             </div>
         </div>
@@ -430,9 +445,9 @@
 
     <section class="support-panel">
         <div class="support-left">
-            <div class="mini-label">APPLICATIONS OPEN</div>
+            <div class="mini-label">Applications Open</div>
             <h2>Apply</h2>
-            <p>If you are interested in working with Strix Shop, please send your résumé as a pdf.</p>
+            <p>If you are interested in working with Strix Shop, please send your résumé as a PDF.</p>
         </div>
         <div class="support-right">
             <button id="copyEmailBtn" class="support-btn" onclick="copyEmail()">hello.strix@outlook.com</button>
